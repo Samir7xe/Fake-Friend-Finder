@@ -98,8 +98,6 @@ function updateLanguageVisibility() {
 }
 
 let profilePlaceholder = null;
-
-let profilePlaceholder = null;
 let musicPlaceholder = null;
 
 let profileControl = null;
