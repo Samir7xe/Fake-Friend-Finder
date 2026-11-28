@@ -97,14 +97,44 @@ function updateLanguageVisibility() {
   );
 }
 
-function show(id) {
+function show(id, addHistory = true) {
   document.querySelectorAll(".view").forEach(el => {
     el.classList.toggle("hidden", el.id !== id);
   });
 
+  if (addHistory) {
+    const currentView = history.state?.appView;
+
+    if (currentView !== id) {
+      history.pushState({ appView: id }, "");
+    }
+  }
+
   updateLanguageVisibility();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
+
+history.replaceState({ appView: "home" }, "");
+
+window.addEventListener("popstate", event => {
+  const scoreboard = document.querySelector(
+    "#friendPlayView .score-result-screen"
+  );
+
+  const friendView = $("friendPlayView");
+  const scoreboardVisible =
+    scoreboard &&
+    friendView &&
+    !friendView.classList.contains("hidden");
+
+  if (scoreboardVisible) {
+    show("home", false);
+    history.replaceState({ appView: "home" }, "");
+    return;
+  }
+
+  show(event.state?.appView || "home", false);
+});
 
 /* NAVIGATION */
 
