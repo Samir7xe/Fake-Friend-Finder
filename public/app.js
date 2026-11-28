@@ -98,9 +98,22 @@ function updateLanguageVisibility() {
 }
 
 let profilePlaceholder = null;
+
+let profilePlaceholder = null;
 let musicPlaceholder = null;
 
+let profileControl = null;
+let musicControl = null;
+
 function updateFloatingControls() {
+  if (!profileControl) {
+    profileControl = $("profileBubble");
+  }
+
+  if (!musicControl) {
+    musicControl = $("globalMusicControl");
+  }
+
   const websiteModeVisible =
     $("websiteMode") &&
     !$("websiteMode").classList.contains("hidden");
@@ -113,43 +126,53 @@ function updateFloatingControls() {
     document.querySelector("#websiteMode .ff-question-board-card");
 
   const friendAnswering =
-  friendView &&
-  !friendView.classList.contains("hidden") &&
-  friendContent &&
-  friendContent.querySelector(".ff-question-board-card");
+    friendView &&
+    !friendView.classList.contains("hidden") &&
+    friendContent &&
+    friendContent.querySelector(".ff-question-board-card");
+
   const shouldRemove =
     !!creatorQuestionSelection || !!friendAnswering;
 
-  const profile = $("profileBubble");
-  const music = $("globalMusicControl");
-
-  if (profile) {
-    if (!profilePlaceholder && profile.parentNode) {
+  if (profileControl) {
+    if (!profilePlaceholder && profileControl.parentNode) {
       profilePlaceholder = document.createComment("profile-position");
-      profile.parentNode.insertBefore(profilePlaceholder, profile);
+      profileControl.parentNode.insertBefore(
+        profilePlaceholder,
+        profileControl
+      );
     }
 
     if (shouldRemove) {
-      profile.remove();
-    } else if (!profile.isConnected && profilePlaceholder?.parentNode) {
+      profileControl.remove();
+    } else if (
+      !profileControl.isConnected &&
+      profilePlaceholder?.parentNode
+    ) {
       profilePlaceholder.parentNode.insertBefore(
-        profile,
+        profileControl,
         profilePlaceholder.nextSibling
       );
     }
   }
 
-  if (music) {
-    if (!musicPlaceholder && music.parentNode) {
+  if (musicControl) {
+    if (!musicPlaceholder && musicControl.parentNode) {
       musicPlaceholder = document.createComment("music-position");
-      music.parentNode.insertBefore(musicPlaceholder, music);
+      musicControl.parentNode.insertBefore(
+        musicPlaceholder,
+        musicControl
+      );
     }
 
     if (shouldRemove) {
-      music.remove();
-    } else if (!music.isConnected && musicPlaceholder?.parentNode) {
+      musicControl.remove();
+    } else if (
+      !musicControl.isConnected &&
+      musicPlaceholder?.parentNode
+    ) {
       musicPlaceholder.parentNode.insertBefore(
-        music,
+        musicControl,
         musicPlaceholder.nextSibling
       );
     }
