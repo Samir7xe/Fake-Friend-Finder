@@ -132,10 +132,8 @@ window.addEventListener("popstate", event => {
     return;
   }
 
-  const previousView = event.state?.appView;
-
-  if (previousView) {
-    show(previousView, false);
+  if (event.state?.appView) {
+    show(event.state.appView, false);
     return;
   }
 
@@ -146,13 +144,10 @@ window.addEventListener("popstate", event => {
     if (backExitReady) {
       backExitReady = false;
       clearTimeout(backExitTimer);
-      history.back();
       return;
     }
 
     backExitReady = true;
-
-    // এখানে আপনার Custom Popup তৈরি হলে এই বার্তাটি সেখানে দেখাবেন।
     alert("আবার Back চাপলে ওয়েবসাইট থেকে বেরিয়ে যাবেন।");
 
     backExitTimer = setTimeout(() => {
@@ -1278,18 +1273,25 @@ if (intro) intro.classList.remove("hidden");
   setupStep: 0
 }, "");
 
-function goToSetupStep(step, addHistory = true) {
+let setupStep = 0;
+
+history.pushState({
+  appView: "websiteMode",
+  setupStep: 0
+}, "");
+
+function goToSetupStep(step) {
   setupStep = step;
 
-  if (addHistory) {
-    history.pushState({
-      appView: "websiteMode",
-      setupStep: step
-    }, "");
-  }
+  history.pushState({
+    appView: "websiteMode",
+    setupStep: step
+  }, "");
 
   renderSetupStep();
-  window.addEventListener("popstate", function setupBackHandler(event) {
+}
+
+function handleSetupBack(event) {
   if (
     event.state &&
     typeof event.state.setupStep === "number" &&
@@ -1298,8 +1300,9 @@ function goToSetupStep(step, addHistory = true) {
     setupStep = event.state.setupStep;
     renderSetupStep();
   }
-});
 }
+
+window.addEventListener("popstate", handleSetupBack);
 
     function renderSetupStep() {
       const stepArea = $("ffSetupStep");
@@ -1369,8 +1372,7 @@ function goToSetupStep(step, addHistory = true) {
           return;
         }
 
-        setupStep = 1;
-        renderSetupStep();
+        goToSetupStep(1);
         return;
       }
 
@@ -1380,8 +1382,7 @@ function goToSetupStep(step, addHistory = true) {
           return;
         }
 
-        setupStep = 2;
-        renderSetupStep();
+        goToSetupStep(2);
         return;
       }
 
