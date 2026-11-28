@@ -2241,11 +2241,6 @@ $("logout")?.addEventListener("click", async () => {
 
 /* SOUND AND MUSIC */
 
-$("soundToggle")?.addEventListener("change", () => {
-  const button = $("soundToggle");
-  button.setAttribute("aria-pressed", String(button.checked));
-});
-
 $("musicToggle")?.addEventListener("click", async () => {
   const music = $("bgMusic");
   if (!music) return;
