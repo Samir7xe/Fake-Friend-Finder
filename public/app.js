@@ -1273,13 +1273,6 @@ if (intro) intro.classList.remove("hidden");
   setupStep: 0
 }, "");
 
-let setupStep = 0;
-
-history.pushState({
-  appView: "websiteMode",
-  setupStep: 0
-}, "");
-
 function goToSetupStep(step) {
   setupStep = step;
 
