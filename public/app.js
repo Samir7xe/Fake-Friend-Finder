@@ -98,6 +98,7 @@ function updateLanguageVisibility() {
 }
 
 let profilePlaceholder = null;
+let profilePlaceholder = null;
 let musicPlaceholder = null;
 
 function updateFloatingControls() {
@@ -105,25 +106,34 @@ function updateFloatingControls() {
     $("websiteMode") &&
     !$("websiteMode").classList.contains("hidden");
 
-  const friendPlayVisible =
-    $("friendPlayView") &&
-    !$("friendPlayView").classList.contains("hidden");
+  const friendView = $("friendPlayView");
+  const friendContent = $("friendPlayContent");
+
+  const creatorQuestionSelection =
+    websiteModeVisible &&
+    document.querySelector("#websiteMode .ff-question-board-card");
+
+  const friendAnswering =
+    friendView &&
+    !friendView.classList.contains("hidden") &&
+    friendContent &&
+    friendContent.querySelector("#ffQuestionArea");
 
   const shouldRemove =
-    websiteModeVisible || friendPlayVisible;
+    !!creatorQuestionSelection || !!friendAnswering;
 
   const profile = $("profileBubble");
   const music = $("globalMusicControl");
 
   if (profile) {
-    if (!profilePlaceholder) {
+    if (!profilePlaceholder && profile.parentNode) {
       profilePlaceholder = document.createComment("profile-position");
       profile.parentNode.insertBefore(profilePlaceholder, profile);
     }
 
     if (shouldRemove) {
       profile.remove();
-    } else if (!profile.isConnected && profilePlaceholder.parentNode) {
+    } else if (!profile.isConnected && profilePlaceholder?.parentNode) {
       profilePlaceholder.parentNode.insertBefore(
         profile,
         profilePlaceholder.nextSibling
@@ -132,14 +142,14 @@ function updateFloatingControls() {
   }
 
   if (music) {
-    if (!musicPlaceholder) {
+    if (!musicPlaceholder && music.parentNode) {
       musicPlaceholder = document.createComment("music-position");
       music.parentNode.insertBefore(musicPlaceholder, music);
     }
 
     if (shouldRemove) {
       music.remove();
-    } else if (!music.isConnected && musicPlaceholder.parentNode) {
+    } else if (!music.isConnected && musicPlaceholder?.parentNode) {
       musicPlaceholder.parentNode.insertBefore(
         music,
         musicPlaceholder.nextSibling
@@ -147,6 +157,7 @@ function updateFloatingControls() {
     }
   }
 }
+
 let backExitTimer = null;
 let backExitReady = false;
 
@@ -1463,7 +1474,8 @@ wrap.innerHTML = `
   <div id="ffQuestionArea"></div>
 </div>
 `;
-
+updateFloatingControls();
+      
 area = $("ffQuestionArea");
 
       
