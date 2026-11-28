@@ -97,17 +97,16 @@ function updateLanguageVisibility() {
   );
 }
 
+let backExitTimer = null;
+let backExitReady = false;
+
 function show(id, addHistory = true) {
   document.querySelectorAll(".view").forEach(el => {
     el.classList.toggle("hidden", el.id !== id);
   });
 
   if (addHistory) {
-    const currentView = history.state?.appView;
-
-    if (currentView !== id) {
-      history.pushState({ appView: id }, "");
-    }
+    history.pushState({ appView: id }, "");
   }
 
   updateLanguageVisibility();
@@ -117,11 +116,11 @@ function show(id, addHistory = true) {
 history.replaceState({ appView: "home" }, "");
 
 window.addEventListener("popstate", event => {
+  const friendView = $("friendPlayView");
   const scoreboard = document.querySelector(
     "#friendPlayView .score-result-screen"
   );
 
-  const friendView = $("friendPlayView");
   const scoreboardVisible =
     scoreboard &&
     friendView &&
@@ -129,11 +128,39 @@ window.addEventListener("popstate", event => {
 
   if (scoreboardVisible) {
     show("home", false);
-    history.replaceState({ appView: "home" }, "");
+    history.pushState({ appView: "home" }, "");
     return;
   }
 
-  show(event.state?.appView || "home", false);
+  const previousView = event.state?.appView;
+
+  if (previousView) {
+    show(previousView, false);
+    return;
+  }
+
+  const homeVisible =
+    $("home") && !$("home").classList.contains("hidden");
+
+  if (homeVisible) {
+    if (backExitReady) {
+      backExitReady = false;
+      clearTimeout(backExitTimer);
+      history.back();
+      return;
+    }
+
+    backExitReady = true;
+
+    // এখানে আপনার Custom Popup তৈরি হলে এই বার্তাটি সেখানে দেখাবেন।
+    alert("আবার Back চাপলে ওয়েবসাইট থেকে বেরিয়ে যাবেন।");
+
+    backExitTimer = setTimeout(() => {
+      backExitReady = false;
+    }, 2000);
+
+    history.pushState({ appView: "home" }, "");
+  }
 });
 
 /* NAVIGATION */
@@ -1246,6 +1273,33 @@ if (intro) intro.classList.remove("hidden");
     let selectedCount = null;
     let name = "";
     let setupStep = 0;
+    history.pushState({
+  appView: "websiteMode",
+  setupStep: 0
+}, "");
+
+function goToSetupStep(step, addHistory = true) {
+  setupStep = step;
+
+  if (addHistory) {
+    history.pushState({
+      appView: "websiteMode",
+      setupStep: step
+    }, "");
+  }
+
+  renderSetupStep();
+  window.addEventListener("popstate", function setupBackHandler(event) {
+  if (
+    event.state &&
+    typeof event.state.setupStep === "number" &&
+    $("ffSetupStep")
+  ) {
+    setupStep = event.state.setupStep;
+    renderSetupStep();
+  }
+});
+}
 
     function renderSetupStep() {
       const stepArea = $("ffSetupStep");
