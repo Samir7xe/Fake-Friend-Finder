@@ -159,11 +159,10 @@ function show(id, addHistory = true) {
     history.pushState({ appView: id }, "");
   }
 
-    updateLanguageVisibility();
+  updateLanguageVisibility();
   updateFloatingControls();
   window.scrollTo({ top: 0, behavior: "smooth" });
-
-history.replaceState({ appView: "home" }, "");
+}
 
 window.addEventListener("popstate", event => {
   const friendView = $("friendPlayView");
