@@ -113,11 +113,10 @@ function updateFloatingControls() {
     document.querySelector("#websiteMode .ff-question-board-card");
 
   const friendAnswering =
-    friendView &&
-    !friendView.classList.contains("hidden") &&
-    friendContent &&
-    friendContent.querySelector("#ffQuestionArea");
-
+  friendView &&
+  !friendView.classList.contains("hidden") &&
+  friendContent &&
+  friendContent.querySelector(".ff-question-board-card");
   const shouldRemove =
     !!creatorQuestionSelection || !!friendAnswering;
 
