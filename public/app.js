@@ -97,6 +97,56 @@ function updateLanguageVisibility() {
   );
 }
 
+let profilePlaceholder = null;
+let musicPlaceholder = null;
+
+function updateFloatingControls() {
+  const websiteModeVisible =
+    $("websiteMode") &&
+    !$("websiteMode").classList.contains("hidden");
+
+  const friendPlayVisible =
+    $("friendPlayView") &&
+    !$("friendPlayView").classList.contains("hidden");
+
+  const shouldRemove =
+    websiteModeVisible || friendPlayVisible;
+
+  const profile = $("profileBubble");
+  const music = $("globalMusicControl");
+
+  if (profile) {
+    if (!profilePlaceholder) {
+      profilePlaceholder = document.createComment("profile-position");
+      profile.parentNode.insertBefore(profilePlaceholder, profile);
+    }
+
+    if (shouldRemove) {
+      profile.remove();
+    } else if (!profile.isConnected && profilePlaceholder.parentNode) {
+      profilePlaceholder.parentNode.insertBefore(
+        profile,
+        profilePlaceholder.nextSibling
+      );
+    }
+  }
+
+  if (music) {
+    if (!musicPlaceholder) {
+      musicPlaceholder = document.createComment("music-position");
+      music.parentNode.insertBefore(musicPlaceholder, music);
+    }
+
+    if (shouldRemove) {
+      music.remove();
+    } else if (!music.isConnected && musicPlaceholder.parentNode) {
+      musicPlaceholder.parentNode.insertBefore(
+        music,
+        musicPlaceholder.nextSibling
+      );
+    }
+  }
+}
 let backExitTimer = null;
 let backExitReady = false;
 
@@ -109,9 +159,9 @@ function show(id, addHistory = true) {
     history.pushState({ appView: id }, "");
   }
 
-  updateLanguageVisibility();
+    updateLanguageVisibility();
+  updateFloatingControls();
   window.scrollTo({ top: 0, behavior: "smooth" });
-}
 
 history.replaceState({ appView: "home" }, "");
 
@@ -3425,6 +3475,7 @@ initializeApp().catch(error => {
       control.textContent = "🎵 Music On";
       document.body.appendChild(control);
     }
+        updateFloatingControls();
 
     Object.assign(control.style, {
       position: "fixed",
