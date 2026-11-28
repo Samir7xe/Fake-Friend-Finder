@@ -98,7 +98,6 @@ function updateLanguageVisibility() {
 }
 
 let profilePlaceholder = null;
-let profilePlaceholder = null;
 let musicPlaceholder = null;
 
 function updateFloatingControls() {
@@ -3397,6 +3396,7 @@ if (siteFooter) siteFooter.style.display = "none";
 `;
         
            updateLanguageVisibility();
+              updateFloatingControls();
 
         content.querySelectorAll("[data-answer-index]").forEach(button => {
   button.onclick = async () => {
