@@ -263,7 +263,11 @@ $("profileBubble")?.addEventListener("click", async () => {
 });
 
 $("closeProfile")?.addEventListener("click", () => {
-  show(previousProfileView);
+  show(previousProfileView, false);
+  history.replaceState(
+    { appView: previousProfileView },
+    ""
+  );
 });
 
 /* CUSTOM QUIZ */
@@ -1357,36 +1361,12 @@ let selectedCount = null;
 let name = "";
 let setupStep = 0;
 
-let creatorSetupHistory = [];
-
-history.pushState({
-  appView: "websiteMode",
-  setupStep: 0
-}, "");
+history.pushState({ appView: "websiteMode" }, "");
 
 function goToSetupStep(step) {
   setupStep = step;
-
-  history.pushState({
-    appView: "websiteMode",
-    setupStep: step
-  }, "");
-
   renderSetupStep();
 }
-
-function handleSetupBack(event) {
-  if (
-    event.state &&
-    typeof event.state.setupStep === "number" &&
-    $("ffSetupStep")
-  ) {
-    setupStep = event.state.setupStep;
-    renderSetupStep();
-  }
-}
-
-window.addEventListener("popstate", handleSetupBack);
 
     function renderSetupStep() {
       const stepArea = $("ffSetupStep");
@@ -1497,19 +1477,24 @@ console.log("Quiz wrapper:", startButton.closest(".ff-wrap"));
 
      const intro = $("websiteModeIntro");
 if (intro) intro.classList.add("hidden");
-      const wrap = startButton.closest(".ff-wrap");
 
-wrap.innerHTML = `
-  <div class="ff-card ff-question-board-card">
+const wrap = startButton.closest(".ff-wrap");
+const setupCard = startButton.closest(".ff-card");
+
+setupCard.style.display = "none";
+
+const questionCard = document.createElement("div");
+questionCard.className = "ff-card ff-question-board-card";
+questionCard.innerHTML = `
   <h2 class="ff-title">🦥বন্ধুত্বের আসল পরীক্ষা!🐰</h2>
   <div id="ffQuestionArea"></div>
-</div>
 `;
+
+wrap.appendChild(questionCard);
 updateFloatingControls();
-      
+
 area = $("ffQuestionArea");
 
-      
       function renderQuestion() {
         const q = questions[current];
         const options = q.options;
@@ -1573,10 +1558,9 @@ area = $("ffQuestionArea");
             </div>
 
             <div class="ff-actions">
-              <button type="button" class="ff-btn ff-back"
-                id="ffBack" ${current === 0 ? "disabled" : ""}>
-                ← Back
-              </button>
+  <button type="button" class="ff-btn ff-back" id="ffBack">
+    ← Back
+  </button>
 
               <button type="button" class="ff-btn ff-ignore"
                 id="ffIgnore">
@@ -1601,12 +1585,14 @@ area = $("ffQuestionArea");
   await advance();
 });
 
-        $("ffBack").addEventListener("click", () => {
-          if (current > 0) {
-            current--;
-            renderQuestion();
-          }
-        });
+$("ffBack").addEventListener("click", () => {
+  if (current > 0) {
+    current--;
+    renderQuestion();
+  } else {
+    alert("প্রথম প্রশ্নে আছেন।");
+  }
+});
       }
 
 async function advance() {
@@ -3450,9 +3436,12 @@ if (siteFooter) siteFooter.style.display = "none";
 });
 
 $("friendBackButton").onclick = () => {
-  if (!history.length) return;
-  currentIndex = history.pop();
-  renderQuestion();
+  if (history.length) {
+    currentIndex = history.pop();
+    renderQuestion();
+  } else {
+    alert("নাম লেখার পেজে ফিরতে কুইজটি নতুন করে শুরু করুন।");
+  }
 };
               }
 
