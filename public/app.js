@@ -186,7 +186,11 @@ function show(id, addHistory = true) {
   });
 
   if (addHistory) {
-    history.pushState({ appView: id }, "");
+    history.pushState(
+      { appView: id, page: id },
+      "",
+      location.href
+    );
   }
 
   updateLanguageVisibility();
