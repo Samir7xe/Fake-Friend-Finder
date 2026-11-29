@@ -1492,7 +1492,7 @@ questionCard.innerHTML = `
 wrap.appendChild(questionCard);
 updateFloatingControls();
 
-area = $("ffQuestionArea");
+area = questionCard.querySelector("#ffQuestionArea");
 
       function renderQuestion() {
         const q = questions[current];
@@ -3410,7 +3410,7 @@ if (siteFooter) siteFooter.style.display = "none";
         <div style="text-align:center;margin-top:8px">
            <button type="button" id="friendBackButton" class="back"
             style="display:block;width:100%;min-height:42px;padding:8px 12px;font-size:16px;line-height:1.2;"
-            ${history.length ? "" : "disabled"}>Back</button>
+            >Back</button>
           <p class="friendship-footer">Made with ✦ for real friendships</p>
         </div>
       </div>
