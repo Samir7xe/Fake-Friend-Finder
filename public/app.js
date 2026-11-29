@@ -1378,18 +1378,17 @@ function goToSetupStep(step) {
           <label class="ff-label" for="friendCreatorName">
             তোমার নাম লেখো ☺️
           </label>
-          <input class="ff-input" id="friendCreatorName"
-            maxlength="50" placeholder="এখানে নাম লেখো">
-        `;
+<input class="ff-input" id="friendCreatorName"
+  maxlength="50" placeholder="এখানে নাম লেখো"
+  value="${esc(name)}">
       } else if (setupStep === 1) {
         speech.textContent = "তোমার Gender কী..?";
         stepArea.innerHTML = `
           <div class="ff-choice-row">
-            <button type="button" class="ff-choice"
-              data-gender="Male">MALE</button>
-            <button type="button" class="ff-choice"
-              data-gender="Female">FEMALE</button>
-          </div>
+            <button type="button" class="ff-choice ${selectedGender === "Male" ? "selected" : ""}"
+  data-gender="Male">MALE</button>
+<button type="button" class="ff-choice ${selectedGender === "Female" ? "selected" : ""}"
+  data-gender="Female">FEMALE</button>
         `;
 
         stepArea.querySelectorAll("[data-gender]").forEach(button => {
@@ -1404,11 +1403,10 @@ function goToSetupStep(step) {
         speech.textContent = "কয়টি প্রশ্ন তৈরি করবে..?";
         stepArea.innerHTML = `
           <div class="ff-choice-row">
-            <button type="button" class="ff-choice"
-              data-count="10">১০টি প্রশ্ন</button>
-            <button type="button" class="ff-choice"
-              data-count="15">১৫টি প্রশ্ন</button>
-          </div>
+<button type="button" class="ff-choice ${selectedCount === 10 ? "selected" : ""}"
+  data-count="10">১০টি প্রশ্ন</button>
+<button type="button" class="ff-choice ${selectedCount === 15 ? "selected" : ""}"
+  data-count="15">১৫টি প্রশ্ন</button>
         `;
 
         stepArea.querySelectorAll("[data-count]").forEach(button => {
@@ -1590,7 +1588,12 @@ $("ffBack").addEventListener("click", () => {
     current--;
     renderQuestion();
   } else {
-    alert("প্রথম প্রশ্নে আছেন।");
+    questionCard.remove();
+    setupCard.style.display = "";
+    setupStep = 2;
+    renderSetupStep();
+    if (intro) intro.classList.remove("hidden");
+    updateFloatingControls();
   }
 });
       }
@@ -2416,7 +2419,7 @@ $("musicToggle")?.addEventListener("click", async () => {
 
 /* FRIEND QUIZ PLAY */
 
-async function loadFriendQuiz(id) {
+async function loadFriendQuiz(id, rememberedName = "") {
   let quiz;
   const siteFooter = document.getElementById("siteFooter");
 if (siteFooter) siteFooter.style.display = "none";
@@ -2690,9 +2693,9 @@ if (siteFooter) siteFooter.style.display = "none";
       <label class="ff-label" for="friendPlayerName">
         নিজের নাম লেখো ☺️
       </label>
-      <input class="ff-input" id="friendPlayerName"
-        maxlength="50" placeholder="এখানে নাম লেখো">
-    </div>
+<input class="ff-input" id="friendPlayerName"
+  maxlength="50" placeholder="এখানে নাম লেখো"
+  value="${esc(rememberedName)}">
 
     <button type="button" class="ff-start" id="friendStartButton"
       style="margin-top:22px">কুইজ শুরু করো</button>
@@ -3435,12 +3438,12 @@ if (siteFooter) siteFooter.style.display = "none";
   };
 });
 
-$("friendBackButton").onclick = () => {
+$("friendBackButton").onclick = async () => {
   if (history.length) {
     currentIndex = history.pop();
     renderQuestion();
   } else {
-    alert("নাম লেখার পেজে ফিরতে কুইজটি নতুন করে শুরু করুন।");
+    await loadFriendQuiz(id, playerName);
   }
 };
               }
