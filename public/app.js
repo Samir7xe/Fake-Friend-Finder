@@ -204,10 +204,10 @@ function show(id, addHistory = true) {
 }
 
 window.addEventListener("popstate", event => {
-  if (typeof activeQuizBackHandler === "function") {
-    activeQuizBackHandler();
-    return;
-  }
+if (typeof activeQuizBackHandler === "function") {
+  const handled = activeQuizBackHandler();
+  if (handled !== false) return;
+}
 
   const friendView = $("friendPlayView");
   const scoreboard = document.querySelector(
@@ -1377,10 +1377,27 @@ let setupStep = 0;
 
 history.pushState({ appView: "websiteMode" }, "");
 
+
 function goToSetupStep(step) {
   setupStep = step;
+  history.pushState(
+    { appView: "websiteMode", creatorStep: step },
+    "",
+    location.href
+  );
   renderSetupStep();
 }
+
+activeQuizBackHandler = () => {
+  if (setupStep > 0) {
+    setupStep--;
+    renderSetupStep();
+    return true;
+  }
+
+  activeQuizBackHandler = null;
+  return false;
+};
 
     function renderSetupStep() {
       const stepArea = $("ffSetupStep");
