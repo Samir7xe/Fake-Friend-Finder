@@ -179,8 +179,13 @@ function updateFloatingControls() {
 
 let backExitTimer = null;
 let backExitReady = false;
+let activeQuizBackHandler = null;
 
 function show(id, addHistory = true) {
+  if (id !== "websiteMode" && id !== "friendPlayView") {
+    activeQuizBackHandler = null;
+  }
+
   document.querySelectorAll(".view").forEach(el => {
     el.classList.toggle("hidden", el.id !== id);
   });
@@ -199,6 +204,11 @@ function show(id, addHistory = true) {
 }
 
 window.addEventListener("popstate", event => {
+  if (typeof activeQuizBackHandler === "function") {
+    activeQuizBackHandler();
+    return;
+  }
+
   const friendView = $("friendPlayView");
   const scoreboard = document.querySelector(
     "#friendPlayView .score-result-screen"
