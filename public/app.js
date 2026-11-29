@@ -1557,9 +1557,10 @@ area = questionCard.querySelector("#ffQuestionArea");
             </div>
 
             <div class="ff-actions">
-  <button type="button" class="ff-btn ff-back" id="ffBack">
-    ← Back
-  </button>
+<button type="button" class="ff-btn ff-back"
+  id="ffBack" ${current === 0 ? "disabled" : ""}>
+  ← Back
+</button>
 
               <button type="button" class="ff-btn ff-ignore"
                 id="ffIgnore">
@@ -1588,13 +1589,6 @@ $("ffBack").addEventListener("click", () => {
   if (current > 0) {
     current--;
     renderQuestion();
-  } else {
-    questionCard.remove();
-    setupCard.style.display = "";
-    setupStep = 2;
-    renderSetupStep();
-    if (intro) intro.classList.remove("hidden");
-    updateFloatingControls();
   }
 });
       }
@@ -3440,13 +3434,10 @@ if (siteFooter) siteFooter.style.display = "none";
   };
 });
 
-$("friendBackButton").onclick = async () => {
-  if (history.length) {
-    currentIndex = history.pop();
-    renderQuestion();
-  } else {
-    await loadFriendQuiz(id, playerName);
-  }
+$("friendBackButton").onclick = () => {
+  if (!history.length) return;
+  currentIndex = history.pop();
+  renderQuestion();
 };
               }
 
