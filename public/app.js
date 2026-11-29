@@ -1500,10 +1500,11 @@ console.log("Quiz wrapper:", startButton.closest(".ff-wrap"));
       const shuffled = [...allQuestions].sort(() => Math.random() - 0.5);
       const questions = shuffled;
 
-      const answers = {};
-      const ignored = new Set();
-      let current = 0;
-      let creating = false;
+const answers = {};
+const ignored = new Set();
+const creatorQuestionHistory = [];
+let current = 0;
+let creating = false;
 
      const intro = $("websiteModeIntro");
 if (intro) intro.classList.add("hidden");
@@ -1523,7 +1524,28 @@ questionCard.innerHTML = `
 wrap.appendChild(questionCard);
 updateFloatingControls();
 
+history.pushState(
+  { appView: "websiteMode", creatorBoard: true },
+  "",
+  location.href
+);
+
 area = questionCard.querySelector("#ffQuestionArea");
+
+activeQuizBackHandler = () => {
+  if (creatorQuestionHistory.length > 0) {
+    current = creatorQuestionHistory.pop();
+    renderQuestion();
+    return true;
+  }
+
+  setupCard.style.display = "";
+  questionCard.style.display = "none";
+  setupStep = 2;
+  renderSetupStep();
+  activeQuizBackHandler = null;
+  return true;
+};
 
       function renderQuestion() {
         const q = questions[current];
