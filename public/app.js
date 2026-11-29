@@ -251,12 +251,20 @@ $("websiteModeBtn")?.addEventListener("click", async () => {
 $("createBtn")?.addEventListener("click", () => show("create"));
 $("howBtn")?.addEventListener("click", () => show("how"));
 
+
+let previousProfileView = "home";
+
 $("profileBubble")?.addEventListener("click", async () => {
+  previousProfileView =
+    document.querySelector(".view:not(.hidden)")?.id || "home";
+
   show("profile");
   await loadProfile();
 });
 
-$("closeProfile")?.addEventListener("click", () => show("home"));
+$("closeProfile")?.addEventListener("click", () => {
+  show(previousProfileView);
+});
 
 /* CUSTOM QUIZ */
 
@@ -1341,13 +1349,17 @@ if (intro) intro.classList.remove("hidden");
     $("ffHome").addEventListener("click", () => {
   show("home");
 });
-    const startButton = $("ffStart");
-    let area = $("ffQuestionArea");
-    let selectedGender = "";
-    let selectedCount = null;
-    let name = "";
-    let setupStep = 0;
-    history.pushState({
+    
+const startButton = $("ffStart");
+let area = $("ffQuestionArea");
+let selectedGender = "";
+let selectedCount = null;
+let name = "";
+let setupStep = 0;
+
+let creatorSetupHistory = [];
+
+history.pushState({
   appView: "websiteMode",
   setupStep: 0
 }, "");
