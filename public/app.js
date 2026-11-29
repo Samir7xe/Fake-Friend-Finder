@@ -1378,9 +1378,10 @@ function goToSetupStep(step) {
           <label class="ff-label" for="friendCreatorName">
             তোমার নাম লেখো ☺️
           </label>
-<input class="ff-input" id="friendCreatorName"
-  maxlength="50" placeholder="এখানে নাম লেখো"
-  value="${esc(name)}">
+          <input class="ff-input" id="friendCreatorName"
+            maxlength="50" placeholder="এখানে নাম লেখো"
+            value="${esc(name)}">
+        `;
       } else if (setupStep === 1) {
         speech.textContent = "তোমার Gender কী..?";
         stepArea.innerHTML = `
@@ -2693,9 +2694,10 @@ if (siteFooter) siteFooter.style.display = "none";
       <label class="ff-label" for="friendPlayerName">
         নিজের নাম লেখো ☺️
       </label>
-<input class="ff-input" id="friendPlayerName"
-  maxlength="50" placeholder="এখানে নাম লেখো"
-  value="${esc(rememberedName)}">
+      <input class="ff-input" id="friendPlayerName"
+        maxlength="50" placeholder="এখানে নাম লেখো"
+        value="${esc(rememberedName)}">
+    </div>
 
     <button type="button" class="ff-start" id="friendStartButton"
       style="margin-top:22px">কুইজ শুরু করো</button>
