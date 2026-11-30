@@ -228,7 +228,15 @@ function show(id, addHistory = true) {
 window.addEventListener("popstate", event => {
 if (typeof activeQuizBackHandler === "function") {
   const handled = activeQuizBackHandler();
-  if (handled !== false) return;
+
+  if (handled !== false) {
+    history.pushState(
+      { appView: "websiteMode", creatorQuestion: true },
+      "",
+      location.href
+    );
+    return;
+  }
 }
 
   const friendView = $("friendPlayView");
@@ -1643,7 +1651,8 @@ activeQuizBackHandler = () => {
             </div>
 
             <div class="ff-actions">
-<button type="button" class="ff-btn ff-back" id="ffBack">
+<button type="button" class="ff-btn ff-back" id="ffBack"
+  ${creatorQuestionHistory.length === 0 ? "disabled" : ""}>
   ← Back
 </button>
 
@@ -1671,16 +1680,11 @@ activeQuizBackHandler = () => {
 });
 
 $("ffBack").addEventListener("click", () => {
-  if (creatorQuestionHistory.length > 0) {
-    current = creatorQuestionHistory.pop();
-    renderQuestion();
-    return;
-  }
+  if (creatorQuestionHistory.length === 0) return;
 
-  setupCard.style.display = "";
-  questionCard.style.display = "none";
-  setupStep = 2;
-  renderSetupStep();
+  current = creatorQuestionHistory.pop();
+
+  renderQuestion();
 });
       }
 
