@@ -1543,7 +1543,18 @@ activeQuizBackHandler = () => {
   questionCard.style.display = "none";
   setupStep = 2;
   renderSetupStep();
-  activeQuizBackHandler = null;
+
+  activeQuizBackHandler = () => {
+    if (setupStep > 0) {
+      setupStep--;
+      renderSetupStep();
+      return true;
+    }
+
+    activeQuizBackHandler = null;
+    return false;
+  };
+
   return true;
 };
 
@@ -1660,27 +1671,41 @@ async function advance() {
     return;
   }
 
-  for (let step = 1; step <= questions.length; step++) {
+    for (let step = 1; step <= questions.length; step++) {
     const next = (current + step) % questions.length;
     const id = String(questions[next].id);
 
     if (!answeredIds.has(id) && !ignored.has(id)) {
+      creatorQuestionHistory.push(current);
+      window.history.pushState(
+        { appView: "websiteMode", creatorQuestion: true },
+        "",
+        location.href
+      );
       current = next;
       renderQuestion();
       return;
     }
   }
+  }
 
-  for (let step = 1; step <= questions.length; step++) {
+    for (let step = 1; step <= questions.length; step++) {
     const next = (current + step) % questions.length;
     const id = String(questions[next].id);
 
     if (!answeredIds.has(id)) {
       ignored.delete(id);
+      creatorQuestionHistory.push(current);
+      window.history.pushState(
+        { appView: "websiteMode", creatorQuestion: true },
+        "",
+        location.href
+      );
       current = next;
       renderQuestion();
       return;
     }
+  }
   }
 
   alert("প্রয়োজনীয় সংখ্যক উত্তর দেওয়ার মতো প্রশ্ন নেই।");
@@ -2815,7 +2840,24 @@ if (siteFooter) siteFooter.style.display = "none";
       let currentIndex = 0;
       let submitBusy = false;
 
-      
+      activeQuizBackHandler = () => {
+  if (history.length > 0) {
+    currentIndex = history.pop();
+    renderQuestion();
+    return true;
+  }
+
+  activeQuizBackHandler = null;
+  loadFriendQuiz(id, playerName);
+  return true;
+};
+
+window.history.pushState(
+  { appView: "friendPlayView", friendQuestion: true },
+  "",
+  location.href
+);
+
       async function submitAnswers() {
         if (submitBusy) return;
         submitBusy = true;
@@ -2825,6 +2867,7 @@ if (siteFooter) siteFooter.style.display = "none";
             `/api/friend-quiz-sessions/${encodeURIComponent(game.sessionId)}/submit`,
             { method: "POST", body: JSON.stringify({ playerName, answers }) }
           );
+          activeQuizBackHandler = null;
 
           const percentage = score.total > 0
             ? Math.round((score.score / score.total) * 100)
@@ -3472,7 +3515,7 @@ if (siteFooter) siteFooter.style.display = "none";
   button.onclick = async () => {
     if (submitBusy) return;
 
-    answers[q.id] = q.options[Number(button.dataset.answerIndex)];
+        answers[q.id] = q.options[Number(button.dataset.answerIndex)];
     history.push(currentIndex);
 
     const next = nextUnanswered(currentIndex);
@@ -3481,6 +3524,12 @@ if (siteFooter) siteFooter.style.display = "none";
       await submitAnswers();
       return;
     }
+
+    window.history.pushState(
+      { appView: "friendPlayView", friendQuestion: true },
+      "",
+      location.href
+    );
 
     currentIndex = next;
     renderQuestion();
