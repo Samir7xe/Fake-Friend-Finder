@@ -276,48 +276,6 @@ window.addEventListener("popstate", event => {
   }
 });
 
-  const friendView = $("friendPlayView");
-  const scoreboard = document.querySelector(
-    "#friendPlayView .score-result-screen"
-  );
-
-  const scoreboardVisible =
-    scoreboard &&
-    friendView &&
-    !friendView.classList.contains("hidden");
-
-  if (scoreboardVisible) {
-    show("home", false);
-    history.pushState({ appView: "home" }, "");
-    return;
-  }
-
-  if (event.state?.appView) {
-    show(event.state.appView, false);
-    return;
-  }
-
-  const homeVisible =
-    $("home") && !$("home").classList.contains("hidden");
-
-  if (homeVisible) {
-    if (backExitReady) {
-      backExitReady = false;
-      clearTimeout(backExitTimer);
-      return;
-    }
-
-    backExitReady = true;
-    alert("আবার Back চাপলে ওয়েবসাইট থেকে বেরিয়ে যাবেন।");
-
-    backExitTimer = setTimeout(() => {
-      backExitReady = false;
-    }, 2000);
-
-    history.pushState({ appView: "home" }, "");
-  }
-});
-
 /* NAVIGATION */
 
 document.querySelectorAll("[data-home]").forEach(button => {
