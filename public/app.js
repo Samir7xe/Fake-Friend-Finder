@@ -1671,7 +1671,7 @@ async function advance() {
     return;
   }
 
-    for (let step = 1; step <= questions.length; step++) {
+  for (let step = 1; step <= questions.length; step++) {
     const next = (current + step) % questions.length;
     const id = String(questions[next].id);
 
@@ -1687,9 +1687,8 @@ async function advance() {
       return;
     }
   }
-  }
 
-    for (let step = 1; step <= questions.length; step++) {
+  for (let step = 1; step <= questions.length; step++) {
     const next = (current + step) % questions.length;
     const id = String(questions[next].id);
 
@@ -1705,7 +1704,6 @@ async function advance() {
       renderQuestion();
       return;
     }
-  }
   }
 
   alert("প্রয়োজনীয় সংখ্যক উত্তর দেওয়ার মতো প্রশ্ন নেই।");
