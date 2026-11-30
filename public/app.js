@@ -1,6 +1,28 @@
 
 "use strict";
 
+/* Custom Cartoon Alert */
+(() => {
+  const originalAlert = window.alert;
+
+  window.alert = function (message) {
+    const popup = document.getElementById("cuteAlert");
+    const messageBox = document.getElementById("cuteAlertMessage");
+    const okButton = document.getElementById("cuteAlertOk");
+
+    if (!popup || !messageBox || !okButton) {
+      return originalAlert.call(window, message);
+    }
+
+    messageBox.textContent = String(message);
+    popup.classList.remove("hidden");
+
+    okButton.onclick = () => {
+      popup.classList.add("hidden");
+    };
+  };
+})();
+
 const LANGUAGE_NAMES = {
   bn: "বাংলা",
   en: "English",
