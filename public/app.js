@@ -1621,8 +1621,7 @@ activeQuizBackHandler = () => {
             </div>
 
             <div class="ff-actions">
-<button type="button" class="ff-btn ff-back"
-  id="ffBack" ${current === 0 ? "disabled" : ""}>
+<button type="button" class="ff-btn ff-back" id="ffBack">
   ← Back
 </button>
 
@@ -1644,16 +1643,22 @@ activeQuizBackHandler = () => {
         });
 
         $("ffIgnore").addEventListener("click", async () => {
-  answers[String(q.id)] = "";
   ignored.add(String(q.id));
+  delete answers[String(q.id)];
   await advance();
 });
 
 $("ffBack").addEventListener("click", () => {
-  if (current > 0) {
-    current--;
+  if (creatorQuestionHistory.length > 0) {
+    current = creatorQuestionHistory.pop();
     renderQuestion();
+    return;
   }
+
+  setupCard.style.display = "";
+  questionCard.style.display = "none";
+  setupStep = 2;
+  renderSetupStep();
 });
       }
 
