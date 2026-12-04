@@ -2910,6 +2910,7 @@ if (siteFooter) siteFooter.style.display = "none";
       <p>স্কোর লোড হচ্ছে...</p>
     </section>
   `;
+  <div id="friendLandingScoreboardAd"></div>
 
   $("friendPlayTitle").textContent =
     `তুমি ${quiz.creatorName}-কে কতটা চেনো?`;
@@ -2938,10 +2939,13 @@ if (siteFooter) siteFooter.style.display = "none";
         <p>স্কোরবোর্ড এখন লোড করা যাচ্ছে না।</p>
       `;
     }
-        mountAdsterraBanner(box, "friend-landing-scoreboard-ad");
   }
 
   loadLandingScoreboard();
+  mountAdsterraBanner(
+  $("friendLandingScoreboardAd"),
+  "friend-landing-scoreboard-ad"
+);
 
     $("friendStartButton").onclick = async () => {
     const playerName = $("friendPlayerName").value.trim();
@@ -3642,14 +3646,24 @@ window.history.pushState(
            <button type="button" id="friendBackButton" class="back"
             style="display:block;width:100%;min-height:42px;padding:8px 12px;font-size:16px;line-height:1.2;"
             >Back</button>
-          <p class="friendship-footer">Made with ✦ for real friendships</p>
-          <div id="friend-question-banner-slot"></div>
-        </div>
       </div>
     </div>
   </div>
 `;
-              mountAdsterraBanner($("friend-question-banner-slot"), "friend-question-banner-ad");
+              let friendQuestionAdSlot = $("friend-question-banner-slot");
+
+if (!friendQuestionAdSlot) {
+  content.insertAdjacentHTML(
+    "afterend",
+    '<div id="friend-question-banner-slot"></div>'
+  );
+  friendQuestionAdSlot = $("friend-question-banner-slot");
+}
+
+mountAdsterraBanner(
+  friendQuestionAdSlot,
+  "friend-question-banner-ad"
+);
         
            updateLanguageVisibility();
               updateFloatingControls();
