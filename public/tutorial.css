@@ -1,0 +1,162 @@
+
+/* Real Friend Finder - Interactive Tutorial */
+
+.rff-tutorial-help {
+  border: 1px solid #f2c94c;
+  background: #fff4c2;
+  color: #292929;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 19px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-right: 8px;
+}
+
+.rff-tutorial-help:active {
+  transform: scale(.94);
+}
+
+.rff-guide-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: none;
+  pointer-events: none;
+  font-family: inherit;
+}
+
+.rff-guide-overlay.is-visible {
+  display: block;
+}
+
+.rff-guide-spotlight {
+  position: fixed;
+  z-index: 1;
+  border: 3px solid #ffd43b;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 9999px rgba(0, 0, 0, .76),
+    0 0 18px rgba(255, 212, 59, .9);
+  pointer-events: none;
+  transition: top .25s ease, left .25s ease,
+    width .25s ease, height .25s ease;
+}
+
+.rff-guide-pointer {
+  position: fixed;
+  z-index: 3;
+  font-size: 30px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 3px #000);
+  animation: rff-guide-point 1s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes rff-guide-point {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(9px);
+  }
+}
+
+.rff-guide-tip {
+  position: fixed;
+  z-index: 4;
+  width: min(280px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 15px;
+  border: 2px solid #ffd43b;
+  border-radius: 15px;
+  background: #fff;
+  color: #222;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .3);
+  pointer-events: auto;
+  animation: rff-guide-appear .2s ease-out;
+}
+
+@keyframes rff-guide-appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rff-guide-text {
+  margin: 0 0 13px;
+  font-size: 15px;
+  line-height: 1.55;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.rff-guide-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.rff-guide-actions button {
+  min-height: 38px;
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rff-guide-skip {
+  background: #eeeeee;
+  color: #333;
+}
+
+.rff-guide-next {
+  background: #ffd43b;
+  color: #222;
+}
+
+.rff-guide-overlay.is-suggestion .rff-guide-spotlight {
+  display: none;
+}
+
+.rff-guide-overlay.is-suggestion .rff-guide-tip {
+  max-width: 340px;
+}
+
+@media (max-width: 480px) {
+  .rff-guide-tip {
+    width: min(280px, calc(100vw - 24px));
+    padding: 13px;
+  }
+
+  .rff-guide-text {
+    font-size: 14px;
+  }
+
+  .rff-tutorial-help {
+    width: 30px;
+    height: 30px;
+    font-size: 17px;
+    margin-right: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rff-guide-pointer,
+  .rff-guide-tip {
+    animation: none;
+  }
+}
