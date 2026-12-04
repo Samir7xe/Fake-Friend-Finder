@@ -2909,8 +2909,8 @@ if (siteFooter) siteFooter.style.display = "none";
       <h3>🏆 এই কুইজের স্কোরবোর্ড</h3>
       <p>স্কোর লোড হচ্ছে...</p>
     </section>
+      <div id="friendLandingScoreboardAd"></div>
   `;
-  <div id="friendLandingScoreboardAd"></div>
 
   $("friendPlayTitle").textContent =
     `তুমি ${quiz.creatorName}-কে কতটা চেনো?`;
