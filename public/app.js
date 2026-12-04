@@ -51,8 +51,28 @@ const $ = id => document.getElementById(id);
 
 const adsterraBanners = new Map();
 
+async function waitAtLeast(promise, milliseconds = 6000) {
+  const [result] = await Promise.all([
+    Promise.resolve(promise).then(
+      value => ({ value }),
+      error => ({ error })
+    ),
+    new Promise(resolve => setTimeout(resolve, milliseconds))
+  ]);
+
+  if (result.error) throw result.error;
+  return result.value;
+}
+
+function hideLoadingAd() {
+  const target = $("loading-ad-slot");
+  if (target) target.style.display = "none";
+}
+
 function mountAdsterraBanner(target, id) {
   if (!target) return;
+
+  target.style.display = "block";
 
   let banner = adsterraBanners.get(id);
 
@@ -60,30 +80,39 @@ function mountAdsterraBanner(target, id) {
     banner = document.createElement("div");
     banner.id = id;
     banner.style.cssText =
-      "width:100%;min-height:50px;display:flex;justify-content:center;align-items:center;margin:12px auto;overflow:hidden;";
+      "width:100%;min-height:250px;display:flex;justify-content:center;align-items:center;margin:14px auto;overflow:hidden;";
+
+    if (target.dataset.adsterraId !== id) {
+      target.replaceChildren();
+      target.dataset.adsterraId = id;
+    }
+
+    target.appendChild(banner);
 
     const options = document.createElement("script");
     options.textContent = `
-      var atOptions = {
-        'key' : '2d79ab19b8a828889b3eadf8a6f31cc95',
+      window.atOptions = {
+        'key' : '0b82e90ef0bea007e49f3aaee9ae1c1b',
         'format' : 'iframe',
-        'height' : 50,
-        'width' : 320,
+        'height' : 250,
+        'width' : 300,
         'params' : {}
       };
     `;
 
     const script = document.createElement("script");
     script.src =
-      "https://bauval.org/22/2d79ab19b8a828889b3eadf8a6f31cc95";
+      "https://bauval.org/22/0b82e90ef0bea007e49f3aaee9ae1c1b";
     script.setAttribute("data-cfasync", "false");
     script.async = true;
 
     banner.append(options, script);
     adsterraBanners.set(id, banner);
-  }
-
-  if (banner.parentElement !== target) {
+  } else if (banner.parentElement !== target) {
+    if (target.dataset.adsterraId !== id) {
+      target.replaceChildren();
+      target.dataset.adsterraId = id;
+    }
     target.appendChild(banner);
   }
 }
@@ -660,11 +689,15 @@ if (intro) intro.classList.remove("hidden");
   const score = $("websiteScore");
   score.classList.add("hidden");
   score.textContent = "";
-  container.textContent = "প্রশ্ন লোড হচ্ছে…";
-    mountAdsterraBanner(container, "website-question-loading-ad");
+    container.textContent = "প্রশ্ন লোড হচ্ছে…";
+  mountAdsterraBanner($("loading-ad-slot"), "website-question-loading-ad");
 
   try {
-    const data = await api("/api/website-questions");
+    const data = await waitAtLeast(
+      api("/api/website-questions"),
+      6000
+    );
+    hideLoadingAd();
 
     state.websiteQuestions = Array.isArray(data)
       ? data.filter(q =>
@@ -1778,31 +1811,34 @@ async function advance() {
         if (creating) return;
         creating = true;
 
-                area.innerHTML = `
-          <p style="text-align:center;margin:30px 0">
+                        area.innerHTML = `
+          <p style="text-align:center;margin:30px 0;font-weight:700">
             তোমার কুইজ তৈরি হচ্ছে…
           </p>
-          <div id="quiz-creating-ad-slot"></div>
         `;
-        mountAdsterraBanner($("quiz-creating-ad-slot"), "quiz-creating-ad");
+        mountAdsterraBanner($("loading-ad-slot"), "quiz-creating-ad");
 
         try {
-          const result = await api("/api/friend-quizzes", {
-            method: "POST",
-            body: JSON.stringify({
-              creatorName: name,
-              creatorGender: selectedGender,
-              questions: questions
-  .filter(q => {
-    const answer = answers[String(q.id)];
-    return typeof answer === "string" && answer.trim() !== "";
-  })
-  .map(q => ({
-                questionId: q.id,
-                answer: answers[String(q.id)] ?? ""
-              }))
-            })
-          });
+          const result = await waitAtLeast(
+            api("/api/friend-quizzes", {
+              method: "POST",
+              body: JSON.stringify({
+                creatorName: name,
+                creatorGender: selectedGender,
+                questions: questions
+                  .filter(q => {
+                    const answer = answers[String(q.id)];
+                    return typeof answer === "string" && answer.trim() !== "";
+                  })
+                  .map(q => ({
+                    questionId: q.id,
+                    answer: answers[String(q.id)] ?? ""
+                  }))
+              })
+            }),
+            6000
+          );
+          hideLoadingAd();
 
           if (!result.shareUrl) {
             throw new Error("শেয়ার লিংক পাওয়া যায়নি।");
@@ -2952,15 +2988,26 @@ window.history.pushState(
   location.href
 );
 
-      async function submitAnswers() {
+            async function submitAnswers() {
         if (submitBusy) return;
         submitBusy = true;
 
+        content.innerHTML = `
+          <div style="text-align:center;padding:35px 12px;font-size:18px;font-weight:700">
+            তোমার দেওয়া উত্তরের ফলাফল লোড হচ্ছে…
+          </div>
+        `;
+        mountAdsterraBanner($("loading-ad-slot"), "friend-result-loading-ad");
+
         try {
-          const score = await api(
-            `/api/friend-quiz-sessions/${encodeURIComponent(game.sessionId)}/submit`,
-            { method: "POST", body: JSON.stringify({ playerName, answers }) }
+          const score = await waitAtLeast(
+            api(
+              `/api/friend-quiz-sessions/${encodeURIComponent(game.sessionId)}/submit`,
+              { method: "POST", body: JSON.stringify({ playerName, answers }) }
+            ),
+            6000
           );
+          hideLoadingAd();
           activeQuizBackHandler = null;
 
           const percentage = score.total > 0
