@@ -1920,6 +1920,33 @@ async function advance() {
   </div>
 </div>
 `;
+
+  
+          const bannerAd = document.createElement("div");
+          bannerAd.id = "share-banner-ad";
+          bannerAd.style.cssText =
+            "width:100%;display:flex;justify-content:center;margin:20px auto;overflow:hidden;";
+
+          const bannerOptions = document.createElement("script");
+          bannerOptions.textContent = `
+            atOptions = {
+              'key' : '2d79ab19b8a828889b3ead8f6a31cc95',
+              'format' : 'iframe',
+              'height' : 50,
+              'width' : 320,
+              'params' : {}
+            };
+          `;
+
+          const bannerScript = document.createElement("script");
+          bannerScript.src =
+            "https://bauval.org/22/2d79ab19b8a828889b3ead8f6a31cc95";
+          bannerScript.setAttribute("data-cfasync", "false");
+          bannerScript.async = true;
+
+          bannerAd.append(bannerOptions, bannerScript);
+          area.appendChild(bannerAd);
+          
           const shareUrl = result.shareUrl;
           const shareTitle = `${name}-এর Friend Quiz`;
           const shareText = "আমার Friend Quiz খেলো!";
