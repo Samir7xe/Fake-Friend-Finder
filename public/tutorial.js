@@ -66,6 +66,8 @@
     const highlight = $(".rff-tutorial-highlight", layer);
 
     const rect = target.getBoundingClientRect();
+    layer.style.setProperty("--rff-target-x", (rect.left + rect.width / 2) + "px");
+layer.style.setProperty("--rff-target-y", (rect.top + rect.height / 2) + "px");
     currentTarget = target;
 
     hand.style.left = Math.max(
@@ -120,28 +122,26 @@
   }
 
   function resetIdle() {
-    lastActivity = Date.now();
-    clearTimeout(pointerTimer);
-    clearTimeout(waveTimer);
+  lastActivity = Date.now();
+  clearTimeout(pointerTimer);
+  clearTimeout(waveTimer);
 
-    if (isNewUser || getPage() === "admin") return;
+  if (isNewUser || getPage() === "admin") return;
 
-    hideGuide();
+  hideGuide();
 
-    pointerTimer = setTimeout(() => {
-      if (getPage() === "friendPlayView" || getPage() === "home" ||
-          getPage() === "websiteMode") {
-        showIdlePointer();
-      }
-    }, POINTER_IDLE);
+  pointerTimer = setTimeout(() => {
+    if (["home", "websiteMode", "friendPlayView"].includes(getPage())) {
+      showIdlePointer();
+    }
+  }, POINTER_IDLE);
 
-    waveTimer = setTimeout(() => {
-      if (!active && !isNewUser &&
-          ["home", "websiteMode", "friendPlayView"].includes(getPage())) {
-        showIdleWave();
-      }
-    }, WAVE_IDLE);
-  }
+  waveTimer = setTimeout(() => {
+    if (["home", "websiteMode", "friendPlayView"].includes(getPage())) {
+      showIdleWave();
+    }
+  }, WAVE_IDLE);
+}
 
   function importantButton() {
     const page = getPage();
@@ -338,7 +338,9 @@
 
     if (!buttons.length) return;
 
-    const key = buttons.map(b => b.dataset.answerIndex).join("-");
+    const key =
+  $("#friendPlayContent .ff-board-question")?.textContent?.trim() ||
+  String(answerSeen.size);
     if (answerSeen.has(key)) return;
     answerSeen.add(key);
 
