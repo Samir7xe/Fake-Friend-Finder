@@ -1945,7 +1945,7 @@ async function advance() {
           bannerScript.async = true;
 
           bannerAd.append(bannerOptions, bannerScript);
-          questionCard.after(bannerAd);
+          area.appendChild(bannerAd);
           
           const shareUrl = result.shareUrl;
           const shareTitle = `${name}-এর Friend Quiz`;
