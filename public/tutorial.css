@@ -1,162 +1,136 @@
 
-/* Real Friend Finder - Interactive Tutorial */
+/* Real Friend Finder - Visual Tutorial */
 
-.rff-tutorial-help {
-  border: 1px solid #f2c94c;
-  background: #fff4c2;
-  color: #292929;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  font-size: 19px;
-  font-weight: 800;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  margin-right: 8px;
-}
-
-.rff-tutorial-help:active {
-  transform: scale(.94);
-}
-
-.rff-guide-overlay {
+#rffTutorialLayer {
   position: fixed;
   inset: 0;
-  z-index: 99999;
+  z-index: 999990;
   display: none;
   pointer-events: none;
-  font-family: inherit;
+  overflow: visible;
 }
 
-.rff-guide-overlay.is-visible {
+#rffTutorialLayer.is-active {
   display: block;
 }
 
-.rff-guide-spotlight {
+/* Hand pointer */
+.rff-tutorial-hand {
   position: fixed;
-  z-index: 1;
-  border: 3px solid #ffd43b;
-  border-radius: 12px;
-  box-shadow:
-    0 0 0 9999px rgba(0, 0, 0, .76),
-    0 0 18px rgba(255, 212, 59, .9);
-  pointer-events: none;
-  transition: top .25s ease, left .25s ease,
-    width .25s ease, height .25s ease;
-}
-
-.rff-guide-pointer {
-  position: fixed;
-  z-index: 3;
-  font-size: 30px;
+  z-index: 999999;
+  width: 42px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  font-size: 36px;
   line-height: 1;
-  filter: drop-shadow(0 2px 3px #000);
-  animation: rff-guide-point 1s ease-in-out infinite;
   pointer-events: none;
+  filter: drop-shadow(0 3px 4px #0008);
+  transform-origin: center bottom;
+  animation: rff-hand-tap 1.05s ease-in-out infinite;
 }
 
-@keyframes rff-guide-point {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(9px);
-  }
-}
-
-.rff-guide-tip {
+/* No text box, no buttons */
+.rff-tutorial-wave,
+.rff-tutorial-highlight {
   position: fixed;
-  z-index: 4;
-  width: min(280px, calc(100vw - 32px));
-  box-sizing: border-box;
-  padding: 15px;
-  border: 2px solid #ffd43b;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* Target highlight */
+.rff-tutorial-highlight {
+  z-index: 999991;
   border-radius: 15px;
-  background: #fff;
-  color: #222;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, .3);
-  pointer-events: auto;
-  animation: rff-guide-appear .2s ease-out;
+  background: transparent;
+  box-shadow:
+    0 0 0 2px rgba(255, 215, 70, .82),
+    0 0 18px 5px rgba(255, 213, 58, .65);
+  animation: rff-highlight-pulse 1.5s ease-in-out infinite;
 }
 
-@keyframes rff-guide-appear {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* Dark wave layer */
+.rff-tutorial-wave {
+  z-index: 999990;
+  inset: 0;
+  opacity: 1;
+  background: rgba(0, 0, 0, .72);
+  -webkit-mask-image: radial-gradient(
+    ellipse 95px 70px at var(--rff-target-x, 50%)
+    var(--rff-target-y, 50%),
+    transparent 0%,
+    transparent 45%,
+    #000 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 95px 70px at var(--rff-target-x, 50%)
+    var(--rff-target-y, 50%),
+    transparent 0%,
+    transparent 45%,
+    #000 100%
+  );
+  animation: rff-wave-flow 2.8s ease-in-out infinite;
 }
 
-.rff-guide-text {
-  margin: 0 0 13px;
-  font-size: 15px;
-  line-height: 1.55;
-  font-weight: 600;
-  overflow-wrap: anywhere;
+/* Normal visual guide */
+#rffTutorialLayer.is-active:not(.pointer-only) .rff-tutorial-wave {
+  opacity: 1;
 }
 
-.rff-guide-actions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
+#rffTutorialLayer.is-active:not(.pointer-only) .rff-tutorial-highlight {
+  opacity: 1;
 }
 
-.rff-guide-actions button {
-  min-height: 38px;
-  padding: 8px 13px;
-  border: 0;
-  border-radius: 9px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.rff-guide-skip {
-  background: #eeeeee;
-  color: #333;
-}
-
-.rff-guide-next {
-  background: #ffd43b;
-  color: #222;
-}
-
-.rff-guide-overlay.is-suggestion .rff-guide-spotlight {
+/* Question creation and answering: hand only */
+#rffTutorialLayer.pointer-only .rff-tutorial-wave,
+#rffTutorialLayer.pointer-only .rff-tutorial-highlight {
   display: none;
 }
 
-.rff-guide-overlay.is-suggestion .rff-guide-tip {
-  max-width: 340px;
+#rffTutorialLayer.pointer-only .rff-tutorial-hand {
+  display: grid;
 }
 
-@media (max-width: 480px) {
-  .rff-guide-tip {
-    width: min(280px, calc(100vw - 24px));
-    padding: 13px;
+@keyframes rff-hand-tap {
+  0%, 100% {
+    transform: translateY(0) scale(1);
   }
-
-  .rff-guide-text {
-    font-size: 14px;
+  45% {
+    transform: translateY(9px) scale(.94);
   }
+  70% {
+    transform: translateY(2px) scale(1);
+  }
+}
 
-  .rff-tutorial-help {
-    width: 30px;
-    height: 30px;
-    font-size: 17px;
-    margin-right: 6px;
+@keyframes rff-highlight-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 2px rgba(255, 215, 70, .7),
+      0 0 12px 3px rgba(255, 213, 58, .35);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px rgba(255, 215, 70, 1),
+      0 0 25px 8px rgba(255, 213, 58, .8);
+  }
+}
+
+@keyframes rff-wave-flow {
+  0%, 100% {
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+  }
+  50% {
+    -webkit-mask-size: 125% 125%;
+    mask-size: 125% 125%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rff-guide-pointer,
-  .rff-guide-tip {
-    animation: none;
+  .rff-tutorial-hand,
+  .rff-tutorial-highlight,
+  .rff-tutorial-wave {
+    animation: none !important;
   }
 }
