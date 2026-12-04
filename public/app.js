@@ -49,6 +49,45 @@ const getSelectedLanguage = () => {
 
 const $ = id => document.getElementById(id);
 
+const adsterraBanners = new Map();
+
+function mountAdsterraBanner(target, id) {
+  if (!target) return;
+
+  let banner = adsterraBanners.get(id);
+
+  if (!banner) {
+    banner = document.createElement("div");
+    banner.id = id;
+    banner.style.cssText =
+      "width:100%;min-height:50px;display:flex;justify-content:center;align-items:center;margin:12px auto;overflow:hidden;";
+
+    const options = document.createElement("script");
+    options.textContent = `
+      var atOptions = {
+        'key' : '2d79ab19b8a828889b3eadf8a6f31cc95',
+        'format' : 'iframe',
+        'height' : 50,
+        'width' : 320,
+        'params' : {}
+      };
+    `;
+
+    const script = document.createElement("script");
+    script.src =
+      "https://bauval.org/22/2d79ab19b8a828889b3eadf8a6f31cc95";
+    script.setAttribute("data-cfasync", "false");
+    script.async = true;
+
+    banner.append(options, script);
+    adsterraBanners.set(id, banner);
+  }
+
+  if (banner.parentElement !== target) {
+    target.appendChild(banner);
+  }
+}
+
 const state = {
   customQuestions: [],
   websiteQuestions: [],
@@ -622,6 +661,7 @@ if (intro) intro.classList.remove("hidden");
   score.classList.add("hidden");
   score.textContent = "";
   container.textContent = "প্রশ্ন লোড হচ্ছে…";
+    mountAdsterraBanner(container, "website-question-loading-ad");
 
   try {
     const data = await api("/api/website-questions");
@@ -1738,11 +1778,13 @@ async function advance() {
         if (creating) return;
         creating = true;
 
-        area.innerHTML = `
+                area.innerHTML = `
           <p style="text-align:center;margin:30px 0">
             তোমার কুইজ তৈরি হচ্ছে…
           </p>
+          <div id="quiz-creating-ad-slot"></div>
         `;
+        mountAdsterraBanner($("quiz-creating-ad-slot"), "quiz-creating-ad");
 
         try {
           const result = await api("/api/friend-quizzes", {
@@ -2860,6 +2902,7 @@ if (siteFooter) siteFooter.style.display = "none";
         <p>স্কোরবোর্ড এখন লোড করা যাচ্ছে না।</p>
       `;
     }
+        mountAdsterraBanner(box, "friend-landing-scoreboard-ad");
   }
 
   loadLandingScoreboard();
@@ -3553,11 +3596,13 @@ window.history.pushState(
             style="display:block;width:100%;min-height:42px;padding:8px 12px;font-size:16px;line-height:1.2;"
             >Back</button>
           <p class="friendship-footer">Made with ✦ for real friendships</p>
+          <div id="friend-question-banner-slot"></div>
         </div>
       </div>
     </div>
   </div>
 `;
+              mountAdsterraBanner($("friend-question-banner-slot"), "friend-question-banner-ad");
         
            updateLanguageVisibility();
               updateFloatingControls();
