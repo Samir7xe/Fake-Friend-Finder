@@ -1,4 +1,3 @@
-
 /* Real Friend Finder - Visual Tutorial */
 
 #rffTutorialLayer {
@@ -7,7 +6,7 @@
   z-index: 999990;
   display: none;
   pointer-events: none;
-  overflow: visible;
+  overflow: hidden;
 }
 
 #rffTutorialLayer.is-active {
@@ -17,12 +16,12 @@
 /* Hand pointer */
 .rff-tutorial-hand {
   position: fixed;
-  z-index: 999999;
-  width: 42px;
-  height: 48px;
+  z-index: 1000000;
+  width: 44px;
+  height: 52px;
   display: grid;
   place-items: center;
-  font-size: 36px;
+  font-size: 38px;
   line-height: 1;
   pointer-events: none;
   filter: drop-shadow(0 3px 4px #0008);
@@ -30,106 +29,75 @@
   animation: rff-hand-tap 1.05s ease-in-out infinite;
 }
 
-/* No text box, no buttons */
-.rff-tutorial-wave,
-.rff-tutorial-highlight {
-  position: fixed;
-  pointer-events: none;
-  opacity: 0;
-}
-
-/* Target highlight */
-.rff-tutorial-highlight {
-  z-index: 999991;
-  border-radius: 15px;
-  background: transparent;
-  box-shadow:
-    0 0 0 2px rgba(255, 215, 70, .82),
-    0 0 18px 5px rgba(255, 213, 58, .65);
-  animation: rff-highlight-pulse 1.5s ease-in-out infinite;
-}
-
-/* Dark wave layer */
+/* কোনো Border, Outline বা Glow থাকবে না */
 .rff-tutorial-wave {
-  z-index: 999990;
+  position: fixed;
   inset: 0;
-  opacity: 1;
-  background: rgba(0, 0, 0, .72);
-  -webkit-mask-image: radial-gradient(
-    ellipse 95px 70px at var(--rff-target-x, 50%)
-    var(--rff-target-y, 50%),
-    transparent 0%,
-    transparent 45%,
-    #000 100%
-  );
-  mask-image: radial-gradient(
-    ellipse 95px 70px at var(--rff-target-x, 50%)
-    var(--rff-target-y, 50%),
-    transparent 0%,
-    transparent 45%,
-    #000 100%
-  );
-  animation: rff-wave-flow 2.8s ease-in-out infinite;
+  z-index: 999990;
+  opacity: 0;
+  pointer-events: none;
+  background: rgba(0, 0, 0, .68);
 }
 
-/* Normal visual guide */
-#rffTutorialLayer.is-active:not(.pointer-only) .rff-tutorial-wave {
+/* ১৫ সেকেন্ড কোনো ক্লিক না হলে Wave */
+#rffTutorialLayer.wave-active .rff-tutorial-wave {
   opacity: 1;
+
+  -webkit-mask-image:
+    radial-gradient(
+      ellipse 115px 90px at var(--rff-target-x, 50%) var(--rff-target-y, 50%),
+      transparent 0,
+      transparent 96%,
+      #000 100%
+    );
+
+  mask-image:
+    radial-gradient(
+      ellipse 115px 90px at var(--rff-target-x, 50%) var(--rff-target-y, 50%),
+      transparent 0,
+      transparent 96%,
+      #000 100%
+    );
+
+  animation: rff-edge-wave 2.8s ease-in-out infinite;
 }
 
-#rffTutorialLayer.is-active:not(.pointer-only) .rff-tutorial-highlight {
-  opacity: 1;
-}
-
-/* Question creation and answering: hand only */
-#rffTutorialLayer.pointer-only .rff-tutorial-wave,
-#rffTutorialLayer.pointer-only .rff-tutorial-highlight {
+/* Normal অবস্থায় শুধু হাত দেখা যাবে */
+#rffTutorialLayer.pointer-only .rff-tutorial-wave {
   display: none;
 }
 
-#rffTutorialLayer.pointer-only .rff-tutorial-hand {
-  display: grid;
-}
-
+/* Hand animation */
 @keyframes rff-hand-tap {
   0%, 100% {
     transform: translateY(0) scale(1);
   }
+
   45% {
-    transform: translateY(9px) scale(.94);
+    transform: translateY(7px) scale(.95);
   }
+
   70% {
-    transform: translateY(2px) scale(1);
+    transform: translateY(1px) scale(1);
   }
 }
 
-@keyframes rff-highlight-pulse {
-  0%, 100% {
-    box-shadow:
-      0 0 0 2px rgba(255, 215, 70, .7),
-      0 0 12px 3px rgba(255, 213, 58, .35);
-  }
-  50% {
-    box-shadow:
-      0 0 0 2px rgba(255, 215, 70, 1),
-      0 0 25px 8px rgba(255, 213, 58, .8);
-  }
-}
-
-@keyframes rff-wave-flow {
+/* Screen edge থেকে target-এর দিকে wave */
+@keyframes rff-edge-wave {
   0%, 100% {
     -webkit-mask-size: 100% 100%;
     mask-size: 100% 100%;
   }
+
   50% {
-    -webkit-mask-size: 125% 125%;
-    mask-size: 125% 125%;
+    -webkit-mask-size: 118% 118%;
+    mask-size: 118% 118%;
   }
 }
 
+/* Reduced motion support */
 @media (prefers-reduced-motion: reduce) {
   .rff-tutorial-hand,
-  .rff-tutorial-highlight,
   .rff-tutorial-wave {
     animation: none !important;
   }
