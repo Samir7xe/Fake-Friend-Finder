@@ -1,3 +1,4 @@
+
 /* Real Friend Finder - Visual Tutorial */
 
 #rffTutorialLayer {
@@ -6,14 +7,15 @@
   z-index: 999990;
   display: none;
   pointer-events: none;
-  overflow: hidden;
+  overflow: visible;
+  background: transparent !important;
 }
 
 #rffTutorialLayer.is-active {
   display: block;
 }
 
-/* Hand pointer */
+/* শুধু হাত দেখা যাবে */
 .rff-tutorial-hand {
   position: fixed;
   z-index: 1000000;
@@ -25,56 +27,29 @@
   line-height: 1;
   pointer-events: none;
   filter: drop-shadow(0 3px 4px #0008);
-  transform-origin: center bottom;
-  animation: rff-hand-tap 1.05s ease-in-out infinite;
+  transform-origin: center top;
+  animation: rff-hand-tap 1.4s ease-in-out infinite;
 }
 
-/* কোনো Border, Outline বা Glow থাকবে না */
+/* কোনো কালো ব্যাকগ্রাউন্ড, Blur, Border বা Wave নেই */
 .rff-tutorial-wave {
-  position: fixed;
-  inset: 0;
-  z-index: 999990;
-  opacity: 0;
-  pointer-events: none;
-  background: rgba(0, 0, 0, .68);
+  display: none !important;
 }
 
-/* ১৫ সেকেন্ড কোনো ক্লিক না হলে Wave */
-#rffTutorialLayer.wave-active .rff-tutorial-wave {
-  opacity: 1;
-
-  -webkit-mask-image:
-    radial-gradient(
-      ellipse 115px 90px at var(--rff-target-x, 50%) var(--rff-target-y, 50%),
-      transparent 0,
-      transparent 96%,
-      #000 100%
-    );
-
-  mask-image:
-    radial-gradient(
-      ellipse 115px 90px at var(--rff-target-x, 50%) var(--rff-target-y, 50%),
-      transparent 0,
-      transparent 96%,
-      #000 100%
-    );
-
-  animation: rff-edge-wave 2.8s ease-in-out infinite;
+#rffTutorialLayer,
+#rffTutorialLayer * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
-/* Normal অবস্থায় শুধু হাত দেখা যাবে */
-#rffTutorialLayer.pointer-only .rff-tutorial-wave {
-  display: none;
-}
-
-/* Hand animation */
+/* হাতের অ্যানিমেশন */
 @keyframes rff-hand-tap {
   0%, 100% {
     transform: translateY(0) scale(1);
   }
 
   45% {
-    transform: translateY(7px) scale(.95);
+    transform: translateY(5px) scale(.97);
   }
 
   70% {
@@ -82,23 +57,8 @@
   }
 }
 
-/* Screen edge থেকে target-এর দিকে wave */
-@keyframes rff-edge-wave {
-  0%, 100% {
-    -webkit-mask-size: 100% 100%;
-    mask-size: 100% 100%;
-  }
-
-  50% {
-    -webkit-mask-size: 118% 118%;
-    mask-size: 118% 118%;
-  }
-}
-
-/* Reduced motion support */
 @media (prefers-reduced-motion: reduce) {
-  .rff-tutorial-hand,
-  .rff-tutorial-wave {
+  .rff-tutorial-hand {
     animation: none !important;
   }
 }
