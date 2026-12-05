@@ -710,3 +710,17 @@ iframe.goog-te-banner-frame {
 body {
   top: 0 !important;
 }
+
+/* Hide Google Translate top banner */
+.goog-te-banner-frame,
+iframe.goog-te-banner-frame,
+.goog-te-banner-frame.skiptranslate {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+}
+
+body {
+  top: 0 !important;
+  position: static !important;
+}
