@@ -4,7 +4,7 @@
 
   const NEW_USER_KEY = "rff_tutorial_new_user_v2";
   const START_DELAY = 2800;
-  const CYCLE_DELAY = 1000;
+  const CYCLE_DELAY = 2000;
   const NAME_DELAY = 2200;
 
   let isNewUser = localStorage.getItem(NEW_USER_KEY) !== "done";
@@ -100,7 +100,7 @@
     const height = 52;
 
     let left = rect.left + rect.width / 2 - width / 2;
-    let top = rect.bottom + 8;
+    let top = rect.bottom - 25;
 
     if (top + height > innerHeight - 4) {
       top = rect.top - height - 8;
