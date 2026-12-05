@@ -146,8 +146,7 @@ const top = rect.bottom - 20;
     cycleTimer = null;
   }
 
-  function cycleTargets(getTargets, getIndex, setIndex) {
-    stopCycle();
+  function cycleTargets(getTargets, getIndex, setIndex, delay = CYCLE_DELAY) {
 
     function point() {
       if (!isNewUser || userHasClicked && step === "creator-name") {
@@ -367,10 +366,11 @@ const top = rect.bottom - 20;
     }
 
     cycleTargets(
-      () => $$("#ffQuestionArea [data-ff-answer]"),
-      () => creatorAnswerIndex,
-      value => { creatorAnswerIndex = value; }
-    );
+  () => $$("#ffQuestionArea [data-ff-answer]"),
+  () => creatorAnswerIndex,
+  value => { creatorAnswerIndex = value; },
+  5000
+);
 
     const ignore = $("#ffIgnore", question);
 
@@ -431,10 +431,11 @@ const top = rect.bottom - 20;
     }
 
     cycleTargets(
-      () => $$("#friendPlayContent [data-answer-index]"),
-      () => friendAnswerIndex,
-      value => { friendAnswerIndex = value; }
-    );
+  () => $$("#friendPlayContent [data-answer-index]"),
+  () => friendAnswerIndex,
+  value => { friendAnswerIndex = value; },
+  5000
+);
   }
 
   function onFriendScore() {
