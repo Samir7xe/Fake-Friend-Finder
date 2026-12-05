@@ -86,8 +86,8 @@
 
     const left = rect.left + rect.width / 2 - handWidth / 2;
 
-    // টার্গেটের নিচে তার উচ্চতার সমান দূরত্ব
-    const top = rect.bottom + rect.height;
+// টার্গেটের নিচে ৪৫px দূরত্ব
+const top = rect.bottom + 45;
 
     hand.style.left =
       Math.max(2, Math.min(innerWidth - handWidth - 2, left)) + "px";
