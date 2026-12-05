@@ -717,20 +717,33 @@ if (!clicked) return;
   }, true);
 
   window.addEventListener("scroll", () => {
-    if (currentTarget && active && visible(currentTarget)) {
-      requestAnimationFrame(() => {
-        if (currentTarget && visible(currentTarget)) {
-          placeHand(currentTarget);
-        }
-      });
-    }
-  }, { passive: true });
+  const target = currentTarget;
 
-  window.addEventListener("resize", () => {
-    if (currentTarget && active && visible(currentTarget)) {
-      placeHand(currentTarget);
+  if (!active || !target || !visible(target)) return;
+
+  requestAnimationFrame(() => {
+    if (
+      active &&
+      currentTarget === target &&
+      visible(target)
+    ) {
+      placeHand(target);
     }
   });
+}, { passive: true });
+
+window.addEventListener("resize", () => {
+  const target = currentTarget;
+
+  if (
+    active &&
+    target &&
+    currentTarget === target &&
+    visible(target)
+  ) {
+    placeHand(target);
+  }
+});
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) hideGuide();
