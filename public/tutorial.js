@@ -6,7 +6,7 @@
   const NEW_USER_KEY = "rff_tutorial_new_user_v2";
   const START_DELAY = 2500;
   const IDLE_DELAY = 15000;
-  const CYCLE_DELAY = 3000;
+  const CYCLE_DELAY = 1000;
   const NAME_DELAY = 2500;
 
   let isNewUser = localStorage.getItem(NEW_USER_KEY) !== "done";
@@ -87,7 +87,7 @@
     const left = rect.left + rect.width / 2 - handWidth / 2;
 
 // টার্গেটের নিচে ৪৫px দূরত্ব
-const top = rect.bottom;
+const top = rect.bottom - 20;
 
     hand.style.left =
       Math.max(2, Math.min(innerWidth - handWidth - 2, left)) + "px";
@@ -171,7 +171,7 @@ const top = rect.bottom;
 
     point();
 
-    cycleTimer = setInterval(point, CYCLE_DELAY);
+    cycleTimer = setInterval(point, delay);
   }
 
   function importantButton() {
