@@ -8,6 +8,7 @@
   const IDLE_DELAY = 15000;
   const CYCLE_DELAY = 1000;
   const NAME_DELAY = 2500;
+  const ANSWER_HELP_WAIT = 4000;
 
   let isNewUser = localStorage.getItem(NEW_USER_KEY) !== "done";
   let flow = "";
@@ -22,6 +23,9 @@
   let nameTimer = null;
   let scoreTimer = null;
   let observerTimer = null;
+  let answerHelpTimer = null;
+
+  let activeAnswerHelpKey = "";
 
   let questionSeen = new Set();
   let answerSeen = new Set();
@@ -31,7 +35,6 @@
   let countIndex = 0;
   let ignoreShown = 0;
 
-  let lastScrollY = window.scrollY;
   let userHasClicked = false;
 
   const $ = (selector, root = document) =>
@@ -71,10 +74,6 @@
     document.body.appendChild(layer);
   }
 
-  /*
-   * হাত টার্গেটের উপরে নয়।
-   * টার্গেটের উচ্চতা যতটা, সেই অনুযায়ী নিচে দেখাবে।
-   */
   function handPosition(target) {
     const rect = target.getBoundingClientRect();
     const hand = $(".rff-tutorial-hand", $("#rffTutorialLayer"));
@@ -85,9 +84,7 @@
     const handHeight = 52;
 
     const left = rect.left + rect.width / 2 - handWidth / 2;
-
-// টার্গেটের নিচে ৪৫px দূরত্ব
-const top = rect.bottom - 20;
+    const top = rect.bottom + 8;
 
     hand.style.left =
       Math.max(2, Math.min(innerWidth - handWidth - 2, left)) + "px";
@@ -107,8 +104,7 @@ const top = rect.bottom - 20;
 
     handPosition(target);
 
-    const layer = $("#rffTutorialLayer");
-    layer.classList.add("is-active");
+    $("#rffTutorialLayer").classList.add("is-active");
   }
 
   function hideGuide() {
@@ -146,10 +142,18 @@ const top = rect.bottom - 20;
     cycleTimer = null;
   }
 
+  function stopAnswerHelp() {
+    clearTimeout(answerHelpTimer);
+    answerHelpTimer = null;
+    activeAnswerHelpKey = "";
+    stopCycle();
+  }
+
   function cycleTargets(getTargets, getIndex, setIndex, delay = CYCLE_DELAY) {
+    if (cycleTimer) return;
 
     function point() {
-      if (!isNewUser || userHasClicked && step === "creator-name") {
+      if (!isNewUser || (userHasClicked && step === "creator-name")) {
         stopCycle();
         return;
       }
@@ -157,6 +161,7 @@ const top = rect.bottom - 20;
       const targets = getTargets().filter(visible);
 
       if (!targets.length) {
+        stopCycle();
         hideGuide();
         return;
       }
@@ -164,12 +169,10 @@ const top = rect.bottom - 20;
       const index = getIndex() % targets.length;
 
       showTarget(targets[index]);
-
       setIndex((index + 1) % targets.length);
     }
 
     point();
-
     cycleTimer = setInterval(point, delay);
   }
 
@@ -195,23 +198,16 @@ const top = rect.bottom - 20;
     return null;
   }
 
-  /*
-   * ১৫ সেকেন্ড পর শুধু হাত দেখাবে।
-   * কোনো কালো ব্যাকগ্রাউন্ড বা Wave নেই।
-   */
   function resetIdle() {
     clearTimeout(idleTimer);
 
     if (isNewUser) return;
-
     if (getPage() === "admin") return;
 
     idleTimer = setTimeout(() => {
       const page = getPage();
 
-      if (
-        ["home", "websiteMode", "friendPlayView"].includes(page)
-      ) {
+      if (["home", "websiteMode", "friendPlayView"].includes(page)) {
         const target =
           currentTarget && visible(currentTarget)
             ? currentTarget
@@ -230,7 +226,7 @@ const top = rect.bottom - 20;
     step = "";
     userHasClicked = true;
 
-    stopCycle();
+    stopAnswerHelp();
     clearTimeout(nameTimer);
     hideGuide();
     resetIdle();
@@ -353,6 +349,7 @@ const top = rect.bottom - 20;
       .filter(visible);
 
     if (!options.length) {
+      stopAnswerHelp();
       hideGuide();
       return;
     }
@@ -362,15 +359,33 @@ const top = rect.bottom - 20;
     if (!questionSeen.has(key)) {
       questionSeen.add(key);
       creatorAnswerIndex = 0;
-      stopCycle();
+      stopAnswerHelp();
     }
 
-    cycleTargets(
-  () => $$("#ffQuestionArea [data-ff-answer]"),
-  () => creatorAnswerIndex,
-  value => { creatorAnswerIndex = value; },
-  5000
-);
+    if (activeAnswerHelpKey !== "creator:" + key) {
+      stopAnswerHelp();
+
+      activeAnswerHelpKey = "creator:" + key;
+      const thisKey = activeAnswerHelpKey;
+
+      answerHelpTimer = setTimeout(() => {
+        answerHelpTimer = null;
+
+        if (
+          isNewUser &&
+          flow === "creator" &&
+          step === "creator-questions" &&
+          activeAnswerHelpKey === thisKey
+        ) {
+          cycleTargets(
+            () => $$("#ffQuestionArea [data-ff-answer]"),
+            () => creatorAnswerIndex,
+            value => { creatorAnswerIndex = value; },
+            CYCLE_DELAY
+          );
+        }
+      }, ANSWER_HELP_WAIT);
+    }
 
     const ignore = $("#ffIgnore", question);
 
@@ -404,6 +419,7 @@ const top = rect.bottom - 20;
     const share = $("#ffShare");
 
     if (visible(share)) {
+      stopAnswerHelp();
       step = "share";
       showTarget(share);
     }
@@ -416,6 +432,7 @@ const top = rect.bottom - 20;
       .filter(visible);
 
     if (!buttons.length) {
+      stopAnswerHelp();
       hideGuide();
       return;
     }
@@ -427,15 +444,33 @@ const top = rect.bottom - 20;
     if (!answerSeen.has(key)) {
       answerSeen.add(key);
       friendAnswerIndex = 0;
-      stopCycle();
+      stopAnswerHelp();
     }
 
-    cycleTargets(
-  () => $$("#friendPlayContent [data-answer-index]"),
-  () => friendAnswerIndex,
-  value => { friendAnswerIndex = value; },
-  5000
-);
+    if (activeAnswerHelpKey !== "friend:" + key) {
+      stopAnswerHelp();
+
+      activeAnswerHelpKey = "friend:" + key;
+      const thisKey = activeAnswerHelpKey;
+
+      answerHelpTimer = setTimeout(() => {
+        answerHelpTimer = null;
+
+        if (
+          isNewUser &&
+          flow === "friend" &&
+          step === "friend-questions" &&
+          activeAnswerHelpKey === thisKey
+        ) {
+          cycleTargets(
+            () => $$("#friendPlayContent [data-answer-index]"),
+            () => friendAnswerIndex,
+            value => { friendAnswerIndex = value; },
+            CYCLE_DELAY
+          );
+        }
+      }, ANSWER_HELP_WAIT);
+    }
   }
 
   function onFriendScore() {
@@ -444,6 +479,7 @@ const top = rect.bottom - 20;
     const target = $("#friendResultHome");
     if (!visible(target)) return;
 
+    stopAnswerHelp();
     clearTimeout(scoreTimer);
 
     scoreTimer = setTimeout(() => {
@@ -459,7 +495,7 @@ const top = rect.bottom - 20;
     currentPage = page;
 
     clearTimeout(startTimer);
-    stopCycle();
+    stopAnswerHelp();
 
     if (isNewUser && page === "home") {
       flow = "home";
@@ -480,9 +516,8 @@ const top = rect.bottom - 20;
 
     const clicked = target.closest("button,input,[data-gender],[data-count]");
 
-    // যেকোনো ক্লিকে আগে হাত সরবে
     userHasClicked = true;
-    stopCycle();
+    stopAnswerHelp();
     clearTimeout(nameTimer);
     hideGuide();
 
@@ -496,10 +531,7 @@ const top = rect.bottom - 20;
 
     if (flow === "creator") {
       if (step === "creator-name") {
-        if (target.closest("#friendCreatorName")) {
-          // নামের ঘরে ক্লিক করলে হাত সরেই থাকবে
-          return;
-        }
+        if (target.closest("#friendCreatorName")) return;
 
         if (clicked?.id === "ffStart") {
           step = "creator-gender";
@@ -540,6 +572,7 @@ const top = rect.bottom - 20;
       }
 
       if (clicked?.matches("[data-ff-answer],#ffIgnore")) {
+        stopAnswerHelp();
         setTimeout(onCreatorQuestion, 650);
         setTimeout(onShareScreen, 900);
         return;
@@ -581,6 +614,7 @@ const top = rect.bottom - 20;
       }
 
       if (clicked?.matches("[data-answer-index]")) {
+        stopAnswerHelp();
         setTimeout(onFriendQuestion, 650);
         setTimeout(onFriendScore, 900);
         return;
@@ -647,8 +681,6 @@ const top = rect.bottom - 20;
   }, true);
 
   window.addEventListener("scroll", () => {
-    lastScrollY = window.scrollY;
-
     if (currentTarget && active && visible(currentTarget)) {
       requestAnimationFrame(() => {
         if (currentTarget && visible(currentTarget)) {
@@ -720,7 +752,17 @@ const top = rect.bottom - 20;
   function init() {
     createUI();
 
-    const observer = new MutationObserver(scheduleObserver);
+    const observer = new MutationObserver(mutations => {
+      const relevant = mutations.some(mutation => {
+        const node = mutation.target instanceof Element
+          ? mutation.target
+          : mutation.target?.parentElement;
+
+        return !node?.closest("#rffTutorialLayer");
+      });
+
+      if (relevant) scheduleObserver();
+    });
 
     observer.observe(document.body, {
       childList: true,
