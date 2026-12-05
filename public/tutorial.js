@@ -87,7 +87,7 @@
     const left = rect.left + rect.width / 2 - handWidth / 2;
 
 // টার্গেটের নিচে ৪৫px দূরত্ব
-const top = rect.bottom + 30;
+const top = rect.bottom + 10;
 
     hand.style.left =
       Math.max(2, Math.min(innerWidth - handWidth - 2, left)) + "px";
