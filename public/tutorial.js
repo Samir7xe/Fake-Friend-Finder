@@ -1,12 +1,13 @@
+
 /* Real Friend Finder - Visual Tutorial */
 (() => {
   "use strict";
 
   const NEW_USER_KEY = "rff_tutorial_new_user_v2";
   const START_DELAY = 2500;
-  const POINTER_IDLE = 10000;
-  const WAVE_IDLE = 15000;
-  const CYCLE_DELAY = 1700;
+  const IDLE_DELAY = 15000;
+  const CYCLE_DELAY = 3000;
+  const NAME_DELAY = 2500;
 
   let isNewUser = localStorage.getItem(NEW_USER_KEY) !== "done";
   let flow = "";
@@ -14,24 +15,30 @@
   let currentPage = "";
   let currentTarget = null;
   let active = false;
-  let waveMode = false;
-  let pointerMode = true;
-  let pointerTimer = null;
-  let waveTimer = null;
+
+  let idleTimer = null;
   let startTimer = null;
   let cycleTimer = null;
+  let nameTimer = null;
   let scoreTimer = null;
+  let observerTimer = null;
+
   let questionSeen = new Set();
   let answerSeen = new Set();
-  let ignoreShown = 0;
   let creatorAnswerIndex = 0;
   let friendAnswerIndex = 0;
   let genderIndex = 0;
   let countIndex = 0;
-  let lastScrollY = window.scrollY;
+  let ignoreShown = 0;
 
-  const $ = (selector, root = document) => root.querySelector(selector);
-  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  let lastScrollY = window.scrollY;
+  let userHasClicked = false;
+
+  const $ = (selector, root = document) =>
+    root.querySelector(selector);
+
+  const $$ = (selector, root = document) =>
+    [...root.querySelectorAll(selector)];
 
   function visible(el) {
     if (!el || !el.isConnected || el.disabled) return false;
@@ -58,13 +65,16 @@
     layer.id = "rffTutorialLayer";
 
     layer.innerHTML = `
-      <div class="rff-tutorial-wave" aria-hidden="true"></div>
       <div class="rff-tutorial-hand" aria-hidden="true">👆</div>
     `;
 
     document.body.appendChild(layer);
   }
 
+  /*
+   * হাত টার্গেটের উপরে নয়।
+   * টার্গেটের উচ্চতা যতটা, সেই অনুযায়ী নিচে দেখাবে।
+   */
   function handPosition(target) {
     const rect = target.getBoundingClientRect();
     const hand = $(".rff-tutorial-hand", $("#rffTutorialLayer"));
@@ -75,7 +85,9 @@
     const handHeight = 52;
 
     const left = rect.left + rect.width / 2 - handWidth / 2;
-    const top = rect.top - handHeight + 9;
+
+    // টার্গেটের নিচে তার উচ্চতার সমান দূরত্ব
+    const top = rect.bottom + rect.height;
 
     hand.style.left =
       Math.max(2, Math.min(innerWidth - handWidth - 2, left)) + "px";
@@ -93,50 +105,27 @@
     createUI();
     currentTarget = target;
 
-    const layer = $("#rffTutorialLayer");
-    const rect = target.getBoundingClientRect();
-
-    layer.style.setProperty(
-      "--rff-target-x",
-      (rect.left + rect.width / 2) + "px"
-    );
-
-    layer.style.setProperty(
-      "--rff-target-y",
-      (rect.top + rect.height / 2) + "px"
-    );
-
     handPosition(target);
 
+    const layer = $("#rffTutorialLayer");
     layer.classList.add("is-active");
-    layer.classList.toggle("pointer-only", pointerMode);
-    layer.classList.toggle("wave-active", waveMode);
   }
 
   function hideGuide() {
     const layer = $("#rffTutorialLayer");
 
     if (layer) {
-      layer.classList.remove(
-        "is-active",
-        "wave-active",
-        "pointer-only"
-      );
+      layer.classList.remove("is-active");
     }
 
     currentTarget = null;
     active = false;
-    waveMode = false;
-    pointerMode = true;
   }
 
-  function showTarget(target, options = {}) {
+  function showTarget(target) {
     if (!visible(target)) return false;
 
     active = true;
-    pointerMode = options.pointerOnly !== false;
-    waveMode = options.wave === true;
-
     currentTarget = target;
 
     requestAnimationFrame(() => {
@@ -148,8 +137,8 @@
     return true;
   }
 
-  function showSelector(selector, options = {}) {
-    return showTarget($(selector), options);
+  function showSelector(selector) {
+    return showTarget($(selector));
   }
 
   function stopCycle() {
@@ -160,7 +149,12 @@
   function cycleTargets(getTargets, getIndex, setIndex) {
     stopCycle();
 
-    const point = () => {
+    function point() {
+      if (!isNewUser || userHasClicked && step === "creator-name") {
+        stopCycle();
+        return;
+      }
+
       const targets = getTargets().filter(visible);
 
       if (!targets.length) {
@@ -170,23 +164,14 @@
 
       const index = getIndex() % targets.length;
 
-      showTarget(targets[index], {
-        pointerOnly: true
-      });
+      showTarget(targets[index]);
 
       setIndex((index + 1) % targets.length);
-    };
+    }
 
     point();
 
-    cycleTimer = setInterval(() => {
-      if (!isNewUser || !flow) {
-        stopCycle();
-        return;
-      }
-
-      point();
-    }, CYCLE_DELAY);
+    cycleTimer = setInterval(point, CYCLE_DELAY);
   }
 
   function importantButton() {
@@ -199,7 +184,6 @@
     if (page === "websiteMode") {
       return $("#ffStart") ||
         $("#ffShare") ||
-        $("#ffIgnore") ||
         $("#ffQuestionArea [data-ff-answer]");
     }
 
@@ -212,56 +196,43 @@
     return null;
   }
 
+  /*
+   * ১৫ সেকেন্ড পর শুধু হাত দেখাবে।
+   * কোনো কালো ব্যাকগ্রাউন্ড বা Wave নেই।
+   */
   function resetIdle() {
-    clearTimeout(pointerTimer);
-    clearTimeout(waveTimer);
+    clearTimeout(idleTimer);
+
+    if (isNewUser) return;
 
     if (getPage() === "admin") return;
 
-    if (!isNewUser) {
-      hideGuide();
+    idleTimer = setTimeout(() => {
+      const page = getPage();
 
-      pointerTimer = setTimeout(() => {
-        if (
-          ["home", "websiteMode", "friendPlayView"].includes(getPage())
-        ) {
-          showTarget(importantButton(), {
-            pointerOnly: true
-          });
-        }
-      }, POINTER_IDLE);
-    }
-
-    waveTimer = setTimeout(() => {
       if (
-        !["home", "websiteMode", "friendPlayView"].includes(getPage())
+        ["home", "websiteMode", "friendPlayView"].includes(page)
       ) {
-        return;
-      }
+        const target =
+          currentTarget && visible(currentTarget)
+            ? currentTarget
+            : importantButton();
 
-      const target =
-        currentTarget && visible(currentTarget)
-          ? currentTarget
-          : importantButton();
-
-      if (target) {
-        showTarget(target, {
-          pointerOnly: false,
-          wave: true
-        });
+        if (target) showTarget(target);
       }
-    }, WAVE_IDLE);
+    }, IDLE_DELAY);
   }
 
   function finishNewUserTutorial() {
     isNewUser = false;
-
     localStorage.setItem(NEW_USER_KEY, "done");
 
     flow = "";
     step = "";
+    userHasClicked = true;
 
     stopCycle();
+    clearTimeout(nameTimer);
     hideGuide();
     resetIdle();
   }
@@ -269,7 +240,7 @@
   function waitFor(selector, callback, timeout = 30000) {
     const started = Date.now();
 
-    const check = () => {
+    function check() {
       const target = $(selector);
 
       if (visible(target)) {
@@ -277,7 +248,7 @@
       } else if (Date.now() - started < timeout) {
         setTimeout(check, 300);
       }
-    };
+    }
 
     check();
   }
@@ -285,51 +256,42 @@
   function startHomeGuide() {
     flow = "home";
     step = "home";
+    userHasClicked = false;
 
-    waitFor("#websiteModeBtn", target => {
-      showTarget(target, {
-        pointerOnly: true
-      });
-    });
+    waitFor("#websiteModeBtn", showTarget);
   }
 
   function startCreatorGuide() {
     flow = "creator";
     step = "creator-name";
+    userHasClicked = false;
 
     questionSeen.clear();
     ignoreShown = 0;
     creatorAnswerIndex = 0;
 
-    waitFor("#friendCreatorName", target => {
-      showTarget(target, {
-        pointerOnly: true
-      });
-    });
+    waitFor("#friendCreatorName", showTarget);
   }
 
   function startFriendGuide() {
     flow = "friend";
     step = "friend-name";
+    userHasClicked = false;
 
     answerSeen.clear();
     friendAnswerIndex = 0;
 
-    waitFor("#friendPlayerName", target => {
-      showTarget(target, {
-        pointerOnly: true
-      });
-    });
+    waitFor("#friendPlayerName", showTarget);
   }
 
   function showCreatorNext() {
     step = "creator-next-name";
+    showSelector("#ffStart");
+  }
 
-    if (!showSelector("#ffStart", {
-      pointerOnly: true
-    })) {
-      hideGuide();
-    }
+  function showFriendNext() {
+    step = "friend-next-name";
+    showSelector("#friendStartButton");
   }
 
   function onCreatorSetupChange() {
@@ -345,17 +307,12 @@
       if (selected) {
         stopCycle();
         step = "creator-next-gender";
-
-        showSelector("#ffStart", {
-          pointerOnly: true
-        });
+        showSelector("#ffStart");
       } else {
         cycleTargets(
           () => $$("#ffSetupStep [data-gender]"),
           () => genderIndex,
-          value => {
-            genderIndex = value;
-          }
+          value => { genderIndex = value; }
         );
       }
 
@@ -372,17 +329,12 @@
       if (selected) {
         stopCycle();
         step = "creator-next-count";
-
-        showSelector("#ffStart", {
-          pointerOnly: true
-        });
+        showSelector("#ffStart");
       } else {
         cycleTargets(
           () => $$("#ffSetupStep [data-count]"),
           () => countIndex,
-          value => {
-            countIndex = value;
-          }
+          value => { countIndex = value; }
         );
       }
     }
@@ -392,7 +344,6 @@
     if (flow !== "creator" || !isNewUser) return;
 
     const question = $(".ff-question-board-card");
-
     if (!visible(question)) return;
 
     const number = Number(
@@ -412,14 +363,13 @@
     if (!questionSeen.has(key)) {
       questionSeen.add(key);
       creatorAnswerIndex = 0;
+      stopCycle();
     }
 
     cycleTargets(
       () => $$("#ffQuestionArea [data-ff-answer]"),
       () => creatorAnswerIndex,
-      value => {
-        creatorAnswerIndex = value;
-      }
+      value => { creatorAnswerIndex = value; }
     );
 
     const ignore = $("#ffIgnore", question);
@@ -432,7 +382,7 @@
     ) {
       question.dataset.rffIgnoreConsidered = "1";
 
-      if (Math.random() < 0.45) {
+      if (Math.random() < 0.35) {
         ignoreShown++;
 
         setTimeout(() => {
@@ -441,11 +391,9 @@
             isNewUser &&
             visible(ignore)
           ) {
-            showTarget(ignore, {
-              pointerOnly: true
-            });
+            showTarget(ignore);
           }
-        }, 1300);
+        }, 2200);
       }
     }
   }
@@ -457,10 +405,7 @@
 
     if (visible(share)) {
       step = "share";
-
-      showTarget(share, {
-        pointerOnly: true
-      });
+      showTarget(share);
     }
   }
 
@@ -482,14 +427,13 @@
     if (!answerSeen.has(key)) {
       answerSeen.add(key);
       friendAnswerIndex = 0;
+      stopCycle();
     }
 
     cycleTargets(
       () => $$("#friendPlayContent [data-answer-index]"),
       () => friendAnswerIndex,
-      value => {
-        friendAnswerIndex = value;
-      }
+      value => { friendAnswerIndex = value; }
     );
   }
 
@@ -497,17 +441,12 @@
     if (flow !== "friend" || !isNewUser) return;
 
     const target = $("#friendResultHome");
-
     if (!visible(target)) return;
 
     clearTimeout(scoreTimer);
 
     scoreTimer = setTimeout(() => {
-      if (visible(target)) {
-        showTarget(target, {
-          pointerOnly: true
-        });
-      }
+      if (visible(target)) showTarget(target);
     }, 1200);
   }
 
@@ -523,11 +462,7 @@
 
     if (isNewUser && page === "home") {
       flow = "home";
-
-      startTimer = setTimeout(
-        startHomeGuide,
-        START_DELAY
-      );
+      startTimer = setTimeout(startHomeGuide, START_DELAY);
     } else if (!isNewUser) {
       resetIdle();
     }
@@ -536,32 +471,21 @@
   function handleNewUserClick(event) {
     if (!isNewUser) return;
 
-    const clicked = event.target.closest("button,input");
-    const anyClick = event.target;
+    const target = event.target instanceof Element
+      ? event.target
+      : event.target?.parentElement;
 
-    if (flow === "creator" && step === "creator-name") {
-      if (anyClick) {
-        stopCycle();
+    if (!target) return;
 
-        if (clicked && clicked.id === "ffStart") {
-          step = "creator-gender";
-          genderIndex = 0;
+    const clicked = target.closest("button,input,[data-gender],[data-count]");
 
-          setTimeout(onCreatorSetupChange, 220);
-        } else {
-          showCreatorNext();
-        }
-      }
+    // যেকোনো ক্লিকে আগে হাত সরবে
+    userHasClicked = true;
+    stopCycle();
+    clearTimeout(nameTimer);
+    hideGuide();
 
-      return;
-    }
-
-    if (!clicked) return;
-
-    if (
-      flow === "home" &&
-      clicked.id === "websiteModeBtn"
-    ) {
+    if (flow === "home" && clicked?.id === "websiteModeBtn") {
       flow = "creator";
       step = "creator-name";
 
@@ -570,81 +494,98 @@
     }
 
     if (flow === "creator") {
-      if (clicked.id === "ffStart") {
-        stopCycle();
+      if (step === "creator-name") {
+        if (target.closest("#friendCreatorName")) {
+          // নামের ঘরে ক্লিক করলে হাত সরেই থাকবে
+          return;
+        }
 
+        if (clicked?.id === "ffStart") {
+          step = "creator-gender";
+          genderIndex = 0;
+          setTimeout(onCreatorSetupChange, 250);
+        } else {
+          showCreatorNext();
+        }
+        return;
+      }
+
+      if (clicked?.id === "ffStart") {
         if (step === "creator-next-name") {
           step = "creator-gender";
           genderIndex = 0;
-
-          setTimeout(onCreatorSetupChange, 180);
+          setTimeout(onCreatorSetupChange, 250);
         } else if (step === "creator-next-gender") {
           step = "creator-count";
           countIndex = 0;
-
-          setTimeout(onCreatorSetupChange, 180);
+          setTimeout(onCreatorSetupChange, 250);
         } else if (step === "creator-next-count") {
           step = "creator-questions";
-
-          setTimeout(onCreatorQuestion, 350);
+          setTimeout(onCreatorQuestion, 500);
         }
-
         return;
       }
 
-      if (clicked.matches("[data-gender]")) {
-        stopCycle();
-
-        setTimeout(onCreatorSetupChange, 100);
+      if (clicked?.matches("[data-gender]")) {
+        step = "creator-next-gender";
+        setTimeout(() => showSelector("#ffStart"), 250);
         return;
       }
 
-      if (clicked.matches("[data-count]")) {
-        stopCycle();
-
-        setTimeout(onCreatorSetupChange, 100);
+      if (clicked?.matches("[data-count]")) {
+        step = "creator-next-count";
+        setTimeout(() => showSelector("#ffStart"), 250);
         return;
       }
 
-      if (clicked.matches("[data-ff-answer],#ffIgnore")) {
-        stopCycle();
-
-        setTimeout(onCreatorQuestion, 400);
-        setTimeout(onShareScreen, 600);
+      if (clicked?.matches("[data-ff-answer],#ffIgnore")) {
+        setTimeout(onCreatorQuestion, 650);
+        setTimeout(onShareScreen, 900);
         return;
       }
 
       if (
-        clicked.id === "ffShare" ||
-        clicked.id === "ffCopyLink" ||
-        clicked.id === "ffWhatsApp" ||
-        clicked.id === "ffInstagram" ||
-        clicked.id === "ffFacebook" ||
-        clicked.id === "ffMessenger" ||
-        clicked.id === "ffTelegram"
+        clicked?.id === "ffShare" ||
+        clicked?.id === "ffCopyLink" ||
+        clicked?.id === "ffWhatsApp" ||
+        clicked?.id === "ffInstagram" ||
+        clicked?.id === "ffFacebook" ||
+        clicked?.id === "ffMessenger" ||
+        clicked?.id === "ffTelegram"
       ) {
         finishNewUserTutorial();
         return;
       }
+
+      return;
     }
 
     if (flow === "friend") {
-      if (clicked.id === "friendStartButton") {
-        stopCycle();
+      if (step === "friend-name") {
+        if (target.closest("#friendPlayerName")) return;
 
+        if (clicked?.id === "friendStartButton") {
+          step = "friend-questions";
+          setTimeout(onFriendQuestion, 550);
+        } else {
+          showFriendNext();
+        }
+        return;
+      }
+
+      if (clicked?.id === "friendStartButton") {
+        step = "friend-questions";
         setTimeout(onFriendQuestion, 550);
         return;
       }
 
-      if (clicked.matches("[data-answer-index]")) {
-        stopCycle();
-
-        setTimeout(onFriendQuestion, 400);
-        setTimeout(onFriendScore, 650);
+      if (clicked?.matches("[data-answer-index]")) {
+        setTimeout(onFriendQuestion, 650);
+        setTimeout(onFriendScore, 900);
         return;
       }
 
-      if (clicked.id === "friendResultHome") {
+      if (clicked?.id === "friendResultHome") {
         finishNewUserTutorial();
       }
     }
@@ -656,29 +597,55 @@
   }, true);
 
   document.addEventListener("input", event => {
+    const target = event.target;
+
     if (
-      event.target.id === "friendCreatorName" &&
+      target?.id === "friendCreatorName" &&
       flow === "creator" &&
       step === "creator-name"
     ) {
+      clearTimeout(nameTimer);
+      hideGuide();
+
+      if (target.value.trim()) {
+        nameTimer = setTimeout(() => {
+          if (
+            isNewUser &&
+            flow === "creator" &&
+            step === "creator-name" &&
+            target.value.trim()
+          ) {
+            showCreatorNext();
+          }
+        }, NAME_DELAY);
+      }
       return;
     }
 
     if (
-      event.target.id === "friendPlayerName" &&
+      target?.id === "friendPlayerName" &&
       flow === "friend" &&
-      event.target.value.trim()
+      step === "friend-name"
     ) {
-      showSelector("#friendStartButton", {
-        pointerOnly: true
-      });
+      clearTimeout(nameTimer);
+      hideGuide();
+
+      if (target.value.trim()) {
+        nameTimer = setTimeout(() => {
+          if (
+            isNewUser &&
+            flow === "friend" &&
+            step === "friend-name" &&
+            target.value.trim()
+          ) {
+            showFriendNext();
+          }
+        }, NAME_DELAY);
+      }
     }
   }, true);
 
   window.addEventListener("scroll", () => {
-    const direction =
-      window.scrollY >= lastScrollY ? "down" : "up";
-
     lastScrollY = window.scrollY;
 
     if (currentTarget && active && visible(currentTarget)) {
@@ -688,39 +655,7 @@
         }
       });
     }
-
-    if (
-      isNewUser &&
-      flow === "creator" &&
-      step === "creator-name"
-    ) {
-      const candidates = $$("#websiteMode button, #websiteMode input")
-        .filter(el =>
-          visible(el) &&
-          el.id !== "friendCreatorName"
-        );
-
-      const directional = candidates.filter(el => {
-        const rect = el.getBoundingClientRect();
-
-        return direction === "down"
-          ? rect.top >= 0
-          : rect.bottom <= innerHeight;
-      });
-
-      const next =
-        directional[0] ||
-        candidates.find(visible);
-
-      if (next) {
-        showTarget(next, {
-          pointerOnly: true
-        });
-      }
-    }
-  }, {
-    passive: true
-  });
+  }, { passive: true });
 
   window.addEventListener("resize", () => {
     if (currentTarget && active && visible(currentTarget)) {
@@ -729,57 +664,68 @@
   });
 
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-      hideGuide();
-    }
+    if (document.hidden) hideGuide();
   });
 
-  function init() {
-    createUI();
+  function scheduleObserver() {
+    clearTimeout(observerTimer);
 
-    const observer = new MutationObserver(() => {
+    observerTimer = setTimeout(() => {
       onPageChange();
 
       if (!isNewUser) return;
 
-      if (getPage() === "websiteMode") {
-        if ($("#ffShare") && visible($("#ffShare"))) {
-          onShareScreen();
-        } else if ($(".ff-question-board-card")) {
-          onCreatorQuestion();
-        } else if ($("#friendCreatorName")) {
-          if (flow !== "creator") {
-            startCreatorGuide();
-          }
+      const page = getPage();
 
+      if (page === "websiteMode") {
+        if (
+          flow === "creator" &&
+          step === "creator-questions" &&
+          $(".ff-question-board-card")
+        ) {
+          onCreatorQuestion();
+        } else if (
+          flow === "creator" &&
+          $("#ffSetupStep [data-gender], #ffSetupStep [data-count]")
+        ) {
           onCreatorSetupChange();
+        } else if (
+          flow === "creator" &&
+          $("#ffShare") &&
+          visible($("#ffShare"))
+        ) {
+          onShareScreen();
         }
       }
 
-      if (getPage() === "friendPlayView") {
-        if ($("#friendResultHome")) {
+      if (page === "friendPlayView") {
+        if (
+          flow === "friend" &&
+          $("#friendResultHome") &&
+          visible($("#friendResultHome"))
+        ) {
           onFriendScore();
-        } else if ($("#friendPlayerName")) {
-          if (flow !== "friend") {
-            startFriendGuide();
-          }
         } else if (
-          $("#friendPlayContent .ff-question-board-card")
+          flow === "friend" &&
+          step === "friend-questions" &&
+          $("#friendPlayContent [data-answer-index]")
         ) {
           onFriendQuestion();
         }
       }
-    });
+    }, 250);
+  }
+
+  function init() {
+    createUI();
+
+    const observer = new MutationObserver(scheduleObserver);
 
     observer.observe(document.body, {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: [
-        "class",
-        "style",
-        "hidden"
-      ]
+      attributeFilter: ["class", "style", "hidden"]
     });
 
     onPageChange();
@@ -787,11 +733,7 @@
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener(
-      "DOMContentLoaded",
-      init,
-      { once: true }
-    );
+    document.addEventListener("DOMContentLoaded", init, { once: true });
   } else {
     init();
   }
