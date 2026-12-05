@@ -4,7 +4,7 @@
 
   const NEW_USER_KEY = "rff_tutorial_new_user_v2";
   const START_DELAY = 2800;
-  const CYCLE_DELAY = 2000;
+  const CYCLE_DELAY = 4000;
   const NAME_DELAY = 2200;
 
   let isNewUser = localStorage.getItem(NEW_USER_KEY) !== "done";
