@@ -4,7 +4,7 @@
 
   const NEW_USER_KEY = "rff_tutorial_new_user_v2";
   const START_DELAY = 2800;
-  const CYCLE_DELAY = 4000;
+  const CYCLE_DELAY = 6000;
   const NAME_DELAY = 2200;
 
   let isNewUser = localStorage.getItem(NEW_USER_KEY) !== "done";
@@ -401,7 +401,7 @@
     if (previousFlow === "home" && clicked.id === "websiteModeBtn") {
       flow = "creator";
       step = "creator-name";
-      setTimeout(startCreatorGuide, 500);
+      setTimeout(startCreatorGuide, 1500);
       return;
     }
 
