@@ -87,7 +87,7 @@
     const height = 52;
 
     const left = rect.left + rect.width / 2 - width / 2;
-    const top = rect.bottom + 8;
+    const top = rect.bottom - 30;
 
     hand.style.left =
       Math.max(2, Math.min(innerWidth - width - 2, left)) + "px";
@@ -153,16 +153,15 @@
   }
 
   function beginStep(key, getTargets, initialIndex = 0) {
-    if (!isNewUser || !key) return;
+  if (!isNewUser || !key) return;
 
-    if (activeStepKey === key) return;
+  if (dismissedSteps.has(key)) return;
+  if (activeStepKey === key) return;
 
-    stopStepTimers();
-    hideGuide();
+  stopStepTimers();
+  hideGuide();
 
-    activeStepKey = key;
-
-    if (dismissedSteps.has(key)) return;
+  activeStepKey = key;
 
     let index = initialIndex;
 
@@ -508,11 +507,11 @@
     if (!target) return;
 
     const clicked = target.closest(
-      "button,input,[data-gender],[data-count]"
-    );
+  "button,input,[role='button'],[data-gender],[data-count]," +
+  "[data-ff-answer],[data-answer-index],#ffIgnore"
+);
 
-    if (!clicked) return;
-
+if (!clicked) return;
     const clickedId = clicked.id;
 
     if (flow === "home" && clickedId === "websiteModeBtn") {
